@@ -37,25 +37,60 @@
   }
 
   /* ---------- line chart with hover / touch tooltip ----------
-   * pts: [{date, v}]   o: {aria, fmtY(v), tip(pt), fmtX(date), baseline (default 0)} */
+   * The SVG viewBox is the real pixel width of its box, so text keeps a true 11px size on every screen.
+   * pts: [{date, v}]   o: {aria, fmtY(v, step), tip(pt), fmtX(date), baseline (default 0)} */
+  var LABEL_PX = 6.8; // generous average width of one 11px tabular digit/symbol
+
+  function niceStep(span, n) {
+    var raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag;
+    return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 5 ? 5 : 10) * mag;
+  }
+
+  function boxWidth(box) {
+    var w = box.clientWidth;
+    if (!w) return 600;
+    var cs = root.getComputedStyle ? root.getComputedStyle(box) : null;
+    if (cs) w -= (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    return Math.max(260, Math.round(w));
+  }
+
   function lineChart(box, pts, o) {
+    if (box._ro) { box._ro.disconnect(); box._ro = null; }
+    var drawnW = drawLine(box, pts, o, boxWidth(box));
+    if (!root.ResizeObserver || !pts.length) return;
+    box._ro = new root.ResizeObserver(function () {
+      if (!box.isConnected) { box._ro.disconnect(); return; }
+      var w = boxWidth(box);
+      if (Math.abs(w - drawnW) > 2) drawnW = drawLine(box, pts, o, w);
+    });
+    box._ro.observe(box);
+  }
+
+  function drawLine(box, pts, o, W) {
     clear(box);
-    if (!pts.length) return;
-    var W = 600, H = 260, PL = 58, PR = 16, PT = 40, PB = 34;
+    if (!pts.length) return W;
+    var H = Math.round(Math.min(280, Math.max(180, W * 0.48))), PR = 14, PT = 38, PB = 28;
     var xs = pts.map(function (p) { return Date.parse(p.date + 'T00:00:00Z'); });
     var t0 = xs[0], t1 = xs[xs.length - 1];
     var base = o.baseline === undefined ? 0 : o.baseline;
     var vals = pts.map(function (p) { return p.v; });
     var lo = Math.min(base, Math.min.apply(null, vals)), hi = Math.max(base, Math.max.apply(null, vals));
     if (hi === lo) hi = lo + 1;
+    var step = niceStep(hi - lo, H < 220 ? 3 : 5);
+    lo = Math.floor(lo / step + 1e-9) * step;
+    hi = Math.ceil(hi / step - 1e-9) * step;
+    var ticks = [];
+    for (var v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v / step) * step);
+    var labels = ticks.map(function (v) { return o.fmtY(v, step); });
+    var PL = Math.max(36, Math.ceil(Math.max.apply(null, labels.map(function (l) { return l.length; })) * LABEL_PX) + 12);
     function X(i) { return t1 === t0 ? PL + (W - PL - PR) / 2 : PL + (xs[i] - t0) / (t1 - t0) * (W - PL - PR); }
     function Y(v) { return PT + (hi - v) / (hi - lo) * (H - PT - PB); }
 
     var s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.aria, 'class': 'curve-svg' });
-    [lo, base, hi].filter(function (v, i, a) { return a.indexOf(v) === i; }).forEach(function (v) {
+    ticks.forEach(function (v, i) {
       s.appendChild(svg('line', { x1: PL, x2: W - PR, y1: Y(v), y2: Y(v), 'class': v === base ? 'zero-line' : 'axis' }));
-      var tx = svg('text', { x: PL - 6, y: Y(v) + 5, 'text-anchor': 'end' });
-      tx.textContent = o.fmtY(v);
+      var tx = svg('text', { x: PL - 8, y: Y(v) + 4, 'text-anchor': 'end' });
+      tx.textContent = labels[i];
       s.appendChild(tx);
     });
     var last = pts.length - 1;
@@ -63,9 +98,10 @@
     s.appendChild(svg('path', { d: d + ' L' + X(last).toFixed(1) + ' ' + Y(base) + ' L' + X(0).toFixed(1) + ' ' + Y(base) + ' Z', 'class': 'area' }));
     var line = svg('path', { d: d, 'class': 'line' });
     s.appendChild(line);
-    [[0, 'start'], [last, 'end']].forEach(function (e) {
-      var anchor = last === 0 ? 'middle' : e[1];
-      var tx = svg('text', { x: X(e[0]), y: H - 8, 'text-anchor': anchor });
+    // first / last date: start-anchored at the plot edge and end-anchored at the right edge, so neither is cut off
+    [[0, 'start', PL], [last, 'end', W - PR]].forEach(function (e) {
+      if (last === 0 && e[0] !== 0) return;
+      var tx = svg('text', { x: last === 0 ? (PL + W - PR) / 2 : e[2], y: H - 6, 'text-anchor': last === 0 ? 'middle' : e[1] });
       tx.textContent = o.fmtX(pts[e[0]].date);
       s.appendChild(tx);
     });
@@ -73,7 +109,7 @@
     var tip = svg('g', { 'class': 'tip', visibility: 'hidden' });
     var vline = svg('line', { y1: PT, y2: H - PB, 'class': 'vline' });
     var dot = svg('circle', { r: 5, 'class': 'dot' });
-    var bg = svg('rect', { rx: 6, height: 30, 'class': 'tipbg' });
+    var bg = svg('rect', { rx: 6, height: 26, 'class': 'tipbg' });
     var label = svg('text', { 'class': 'tiptext', 'text-anchor': 'start' });
     [vline, dot, bg, label].forEach(function (n) { tip.appendChild(n); });
     s.appendChild(tip);
@@ -84,10 +120,10 @@
       dot.setAttribute('cx', x); dot.setAttribute('cy', y);
       label.textContent = o.tip(pts[i]);
       tip.setAttribute('visibility', 'visible');
-      var w = label.getComputedTextLength ? label.getComputedTextLength() : 140;
+      var w = label.getComputedTextLength ? label.getComputedTextLength() : 130;
       var bx = Math.min(Math.max(x - w / 2 - 8, 2), W - w - 18);
       bg.setAttribute('x', bx); bg.setAttribute('y', 2); bg.setAttribute('width', w + 16);
-      label.setAttribute('x', bx + 8); label.setAttribute('y', 23);
+      label.setAttribute('x', bx + 8); label.setAttribute('y', 19);
     }
     function nearest(evt) {
       var r = s.getBoundingClientRect();
@@ -101,7 +137,9 @@
     s.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') tip.setAttribute('visibility', 'hidden'); });
     box.appendChild(s);
 
-    if (!reducedMotion() && line.getTotalLength) {
+    var animate = !box._drawn;
+    box._drawn = true;
+    if (animate && !reducedMotion() && line.getTotalLength) {
       try {
         var len = line.getTotalLength();
         line.style.strokeDasharray = String(len);
@@ -115,6 +153,7 @@
         });
       } catch (e) { /* ignore */ }
     }
+    return W;
   }
 
   /* ---------- sparkline (decorative, in the hero) ---------- */

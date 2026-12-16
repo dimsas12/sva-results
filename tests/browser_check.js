@@ -26,7 +26,6 @@ const GREEK = /[Ͱ-Ͽἀ-῿]/;
 let bad = 0;
 const ok = (c, m) => { if (!c) { console.error('FAIL: ' + m); bad++; } else console.log('ok  : ' + m); };
 const pub = JSON.parse(fs.readFileSync(path.join(root, 'public.json'), 'utf8'));
-const athensToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
 // page text without user data (pick rows, table cells, option names)
 const visibleText = (pg) => pg.evaluate(() => {
@@ -59,8 +58,47 @@ const visibleText = (pg) => pg.evaluate(() => {
   const overflow = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   const total = pub.totals.all;
 
+  // every text of every chart must lie inside its svg box, x-axis labels must not overlap, font must be small and real
+  async function chartLabels(pg, tag) {
+    const r = await pg.evaluate(() => Array.from(document.querySelectorAll('svg.curve-svg')).map((svg) => {
+      const sb = svg.getBoundingClientRect();
+      const texts = Array.from(svg.querySelectorAll('text')).filter((t) => !t.classList.contains('tiptext'));
+      const rects = texts.map((t) => { const b = t.getBoundingClientRect(); return { t: t.textContent, l: b.left - sb.left, r: b.right - sb.left, top: b.top - sb.top, b: b.bottom - sb.top, fs: parseFloat(getComputedStyle(t).fontSize) }; });
+      return { w: sb.width, h: sb.height, scale: sb.width / svg.viewBox.baseVal.width, rects, id: svg.parentElement.id || svg.parentElement.parentElement.id };
+    }));
+    ok(r.length >= 3, tag + ': ' + r.length + ' line charts found');
+    r.forEach((c) => {
+      const out = c.rects.filter((x) => x.l < -0.5 || x.r > c.w + 0.5 || x.top < -0.5 || x.b > c.h + 0.5);
+      ok(out.length === 0, tag + ' ' + c.id + ': all labels inside the chart' + (out.length ? ' (clipped: ' + out.map((x) => x.t).join(',') + ')' : ''));
+      ok(Math.abs(c.scale - 1) < 0.02, tag + ' ' + c.id + ': svg drawn at 1:1 pixel scale (' + c.scale.toFixed(2) + ')');
+      ok(c.rects.every((x) => x.fs >= 10 && x.fs <= 12.5), tag + ' ' + c.id + ': label font 10-12px');
+      const xs = c.rects.filter((x) => x.top > c.h - 40).sort((a, b) => a.l - b.l);
+      ok(xs.length < 2 || xs[0].r < xs[1].l - 4, tag + ' ' + c.id + ': first and last date do not overlap');
+      const ys = c.rects.filter((x) => x.top <= c.h - 40).sort((a, b) => a.top - b.top);
+      ok(ys.every((x, i) => i === 0 || x.top >= ys[i - 1].b - 1), tag + ' ' + c.id + ': y labels do not overlap');
+    });
+  }
+  // lowercase i must render with its dot: compare "i" against the dotless "\u0131" at small sizes
+  async function dotTest(pg) {
+    const res = await pg.evaluate(async () => {
+      await document.fonts.load('400 14px Inter'); await document.fonts.load('600 14px Inter');
+      const out = [];
+      for (const w of [400, 600]) for (const px of [11, 12, 14, 16]) {
+        const draw = (ch) => { const c = document.createElement('canvas'); c.width = 60; c.height = 30; const x = c.getContext('2d'); x.font = w + ' ' + px + 'px Inter'; x.fillStyle = '#000'; x.fillText(ch.repeat(4), 2, 22); return x.getImageData(0, 0, 60, 30).data; };
+        const a = draw('i'), b = draw('\u0131'); let d = 0;
+        for (let i = 3; i < a.length; i += 4) d += Math.abs(a[i] - b[i]);
+        out.push({ w, px, d, loaded: document.fonts.check(w + ' ' + px + 'px Inter') });
+      }
+      return out;
+    });
+    ok(res.every((x) => x.loaded && x.d > 400), 'lowercase i renders with a dot at 11-16px, weights 400/600 (' + res.map((x) => x.d).join(',') + ')');
+    const feats = await pg.evaluate(() => { const cs = getComputedStyle(document.body); return cs.fontVariantNumeric + '|' + cs.fontFeatureSettings; });
+    ok(/normal/.test(feats.split('|')[0]) && /normal/.test(feats.split('|')[1]), 'body text has no numeric/feature overrides (' + feats + ')');
+    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.tile .num')).fontVariantNumeric.includes('tabular-nums')), 'tabular numbers applied to numbers');
+  }
+
   // ---------- Greek default ----------
-  let { ctx, pg } = await open('?lang=el', null, (j) => { j.today = { date: athensToday(), count: 2 }; });
+  let { ctx, pg } = await open('?lang=el');
   ok(await pg.evaluate(() => document.documentElement.lang) === 'el', 'html lang=el');
   ok(await overflow(pg) <= 0, 'no horizontal overflow at 360px (el)');
   ok(!(await pg.evaluate(() => document.body.classList.contains('is-loading'))), 'skeleton removed after load');
@@ -71,11 +109,9 @@ const visibleText = (pg) => pg.evaluate(() => {
   ok((await pg.textContent('#cPicks')).replace(/\D/g, '') === String(total.picks), 'picks counter = ' + total.picks);
   ok((await pg.textContent('#cRoi')).includes(String(total.roi_pct.toFixed(1)).replace('.', ',')), 'roi counter');
   ok(await pg.locator('#spark svg').count() === 1, 'sparkline rendered');
-  ok((await pg.textContent('#badge')).includes(String(total.picks)), 'verified badge shows pick count');
-  ok(await pg.locator('#teaser').isVisible(), 'live-today teaser visible with fresh today');
-  ok((await pg.textContent('#teaserCount')).includes('2'), 'teaser shows count only');
-  ok(await pg.evaluate(() => document.querySelector('#teaser [data-ex]').href.startsWith('https://t.me/')), 'teaser join button links to telegram');
-  ok((await pg.locator('#teaser').innerText()).split(/\s+/).length < 40, 'teaser contains no pick details');
+  ok(await pg.locator('#badge, .verified, #teaser, .teaser, [id^=teaser]').count() === 0, 'verified badge and Today card are gone (el)');
+  ok(!/Επαληθευμένο ιστορικό|Σήμερα στο Exclusive|Δημοσιεύτηκε \d+ pick/.test(await pg.evaluate(() => document.body.innerText)), 'no badge/Today text (el)');
+  ok(await pg.locator('.hero [data-tg]').count() === 1 && await pg.locator('footer [data-tg]').count() === 1, 'hero and footer Telegram buttons kept');
   ok(!(await pg.locator('.badge:text-is("P")').count()), 'no pending badge anywhere');
   ok(await pg.evaluate(() => document.querySelector('a[data-tg]').href) === 'https://t.me/svaconsult', 'telegram CTA href');
 
@@ -96,6 +132,9 @@ const visibleText = (pg) => pg.evaluate(() => {
   ok(await pg.locator('#chRoiLeague .bar-row.small').count() > 0, 'small-sample marker on league bars');
   ok(await pg.locator('#chOdds .bar-tick').count() > 0, 'win rate by odds with break-even tick');
   ok(await pg.locator('#chRolling svg').count() === 1, 'rolling 30d ROI chart');
+
+  await chartLabels(pg, 'el360');
+  await dotTest(pg);
 
   // calculator
   await pg.fill('#unitInput', '100');
@@ -155,6 +194,25 @@ const visibleText = (pg) => pg.evaluate(() => {
   const [dl2] = await Promise.all([pg.waitForEvent('download'), pg.click('#reportBtn')]);
   ok(/-en\.png$/.test(dl2.suggestedFilename()), 'report card in en');
   if (shots) await pg.screenshot({ path: path.join(shots, 'en-360-top.png') });
+  await pg.fill('#unitInput', '100');
+  await pg.waitForTimeout(300);
+  await chartLabels(pg, 'en360');
+  ok(await pg.locator('#badge, .verified, #teaser, .teaser').count() === 0, 'verified badge and Today card are gone (en)');
+  ok(!/Verified record|Today in Exclusive|Join Exclusive pick/.test(await pg.evaluate(() => document.body.innerText)), 'no badge/Today text (en)');
+  const axis = await pg.evaluate(() => Array.from(document.querySelectorAll('#calcCurve svg text')).map((t) => t.textContent));
+  ok(axis.some((x) => /^€\d/.test(x)) && axis.every((x) => !/[.,]\d\d$/.test(x)), 'money axis labels compact with euro sign, no decimals: ' + axis.join(' '));
+  await ctx.close();
+  // desktop
+  ({ ctx, pg } = await open('?lang=en', { viewport: { width: 1280, height: 900 }, hasTouch: false }));
+  await pg.fill('#unitInput', '100');
+  await pg.waitForTimeout(300);
+  await chartLabels(pg, 'en1280');
+  if (shots) { await pg.locator('#calc').scrollIntoViewIfNeeded(); await pg.waitForTimeout(1200); await pg.locator('#calc').screenshot({ path: path.join(shots, 'calc-desktop.png') }); }
+  await ctx.close();
+  ({ ctx, pg } = await open('?lang=el', { viewport: { width: 360, height: 800 } }));
+  await pg.fill('#unitInput', '100');
+  await pg.waitForTimeout(1200);
+  if (shots) { await pg.locator('#calc').scrollIntoViewIfNeeded(); await pg.locator('#calc').screenshot({ path: path.join(shots, 'calc-360.png') }); }
   await ctx.close();
 
   // ---------- /en/ and ?lang=en, localStorage blocked ----------
@@ -164,11 +222,6 @@ const visibleText = (pg) => pg.evaluate(() => {
   await ctx.close();
   ({ ctx, pg } = await open('?lang=en'));
   ok(await pg.evaluate(() => document.documentElement.lang) === 'en', '?lang=en works');
-  await ctx.close();
-
-  // ---------- stale today -> teaser hidden ----------
-  ({ ctx, pg } = await open('', null, (j) => { j.today = { date: '2020-01-01', count: 5 }; }));
-  ok(await pg.locator('#teaser').isHidden(), 'teaser hidden when data is not from today');
   await ctx.close();
 
   // ---------- posted_at shown when present ----------

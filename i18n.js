@@ -23,9 +23,6 @@
     "nav.faq": "Ερωτήσεις",
     "hero.title": "Κάθε ολοκληρωμένο pick. Νίκες και ήττες. Τίποτα κρυμμένο.",
     "hero.lead": "Τα πλήρη αποτελέσματα του καναλιού SVA CONSULT, ενημερωμένα αυτόματα από το αρχείο αποτελεσμάτων μας.",
-    "badge.verified": "Επαληθευμένο ιστορικό",
-    "badge.detail": "{from} – {to} · {n} picks",
-    "badge.tip": "Όλα τα ολοκληρωμένα picks της περιόδου, κερδισμένα και χαμένα. Δες τη μεθοδολογία.",
     "counters.aria": "Βασικά αποτελέσματα",
     "counter.units": "Καθαρά units",
     "counter.roi": "ROI",
@@ -35,12 +32,6 @@
     "cta.join": "Μπες στο Telegram",
     "cta.text": "Δωρεάν picks κάθε μέρα",
     "updated": "Τελευταία ενημέρωση: {date}",
-    "teaser.title": "Σήμερα στο Exclusive",
-    "teaser.many": "Δημοσιεύτηκαν {n} picks σήμερα",
-    "teaser.one": "Δημοσιεύτηκε 1 pick σήμερα",
-    "teaser.none": "Δεν έχουν δημοσιευτεί picks ακόμα σήμερα",
-    "teaser.note": "Τα στοιχεία των picks είναι διαθέσιμα μόνο μέσα στο κανάλι.",
-    "teaser.join": "Μπες στο Exclusive",
     "results.title": "Αποτελέσματα",
     "month.label": "Μήνας",
     "month.all": "Όλη η περίοδος",
@@ -255,9 +246,6 @@
     "nav.faq": "FAQ",
     "hero.title": "Every settled pick. Wins and losses. Nothing hidden.",
     "hero.lead": "The complete results of the SVA CONSULT channel, updated automatically from our results record.",
-    "badge.verified": "Verified record",
-    "badge.detail": "{from} – {to} · {n} picks",
-    "badge.tip": "All settled picks of the period, wins and losses. See the methodology.",
     "counters.aria": "Key results",
     "counter.units": "Net units",
     "counter.roi": "ROI",
@@ -267,12 +255,6 @@
     "cta.join": "Join Telegram",
     "cta.text": "Free picks every day",
     "updated": "Last updated: {date}",
-    "teaser.title": "Today in Exclusive",
-    "teaser.many": "{n} picks posted today",
-    "teaser.one": "1 pick posted today",
-    "teaser.none": "No picks posted yet today",
-    "teaser.note": "Pick details are available inside the channel only.",
-    "teaser.join": "Join Exclusive",
     "results.title": "Results",
     "month.label": "Month",
     "month.all": "All time",
@@ -469,7 +451,7 @@
   };
 
   /* Keys whose text is language-neutral (no words): allowed to be identical / Greek-free in el. */
-  var NEUTRAL = ["brand", "age.badge", "lang.el", "lang.en", "badge.detail", "counter.roi", "counter.picks", "cards.wl", "cards.roi", "cards.voids", "streak.W", "streak.L", "streak.none", "col.picks", "col.wl", "col.units", "col.roi", "list.title", "nav.picks", "sport.MMA", "sport.Esports", "heat.tip", "chart.bar"];
+  var NEUTRAL = ["brand", "age.badge", "lang.el", "lang.en", "counter.roi", "counter.picks", "cards.wl", "cards.roi", "cards.voids", "streak.W", "streak.L", "streak.none", "col.picks", "col.wl", "col.units", "col.roi", "list.title", "nav.picks", "sport.MMA", "sport.Esports", "heat.tip", "chart.bar"];
 
   var api = { el: el, en: en, NEUTRAL: NEUTRAL, locales: { el: 'el-GR', en: 'en-GB' } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

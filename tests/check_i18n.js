@@ -11,6 +11,7 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const GREEK = /[Ͱ-Ͽἀ-῿]/;
 const BANNED = [/risk[- ]?free/i, /sure ?bet/i, /guaranteed (profit|win|income)/i, /easy money/i, /get rich/i,
   /εγγυημέν[οα]\s+κέρδ/i, /σίγουρ[οα]\s+(κέρδ|στοίχημα)/i, /χωρίς\s+ρίσκο/i, /εύκολα\s+λεφτά/i, /βγάλε\s+(λεφτά|χρήματα)/i];
+const tpl = read('tools/index.template.html');
 let bad = 0;
 const fail = (m) => { console.error('FAIL: ' + m); bad++; };
 
@@ -32,9 +33,43 @@ kEl.forEach((k) => {
   BANNED.forEach((re) => { if (re.test(a) || re.test(b)) fail(`"${k}" uses promise wording (${re}): ${a} / ${b}`); });
 });
 
+
+// letter-case problems: a capital "I" inside a word (e.g. "In", "JoIn"), mixed scripts inside one word,
+// or a capital letter in the middle of a Greek word. A capital I stays only at the start of a sentence/label,
+// the pronoun "I", or an allowed proper noun.
+const I_ALLOWED = new Set(['Ice', 'Italy', 'Inter']);
+['el', 'en'].forEach((lang) => Object.keys(I[lang]).forEach((k) => {
+  const str = I[lang][k];
+  if (typeof str !== 'string') return;
+  if (/[a-zα-ωά-ώ]I[a-zα-ωά-ώ]/.test(str)) fail(`${lang} "${k}": capital I inside a word: ${str}`);
+  if (/[α-ωά-ώ][Α-ΩΆ-Ώ]/.test(str)) fail(`${lang} "${k}": capital letter inside a Greek word: ${str}`);
+  (str.match(/[\wͰ-Ͽ]+/g) || []).forEach((w) => {
+    if (/[Ͱ-Ͽ]/.test(w) && /[A-Za-z]/.test(w)) fail(`${lang} "${k}": word mixes Greek and Latin letters: ${w}`);
+  });
+  const re = /\bI[a-z]+\b/g; let m;
+  while ((m = re.exec(str))) {
+    const before = str.slice(0, m.index);
+    const sentenceStart = m.index === 0 || /[.!?:]\s+$/.test(before);
+    if (!sentenceStart && !I_ALLOWED.has(m[0])) fail(`${lang} "${k}": "${m[0]}" starts with a capital I mid-sentence: ${str}`);
+  }
+}));
+// owner-editable texts in config.js follow the same rule
+(function () {
+  const ctx = { window: {} }; require('vm').runInNewContext(read('config.js'), ctx);
+  const walk = (v, p) => {
+    if (typeof v === 'string') {
+      if (/^https?:\/\//.test(v)) return;
+      if (/[a-zα-ωά-ώ]I[a-zα-ωά-ώ]/.test(v)) fail(`config.js ${p}: capital I inside a word: ${v}`);
+    } else if (v && typeof v === 'object') Object.keys(v).forEach((k) => walk(v[k], p + '.' + k));
+  };
+  walk(ctx.window.SITE_CONFIG || ctx.SITE_CONFIG, 'SITE_CONFIG');
+})();
+// plain text nodes in the template (outside tags, scripts, noscript) must not have the problem either
+const tplText = tpl.replace(/<script[\s\S]*?<\/script>|<noscript[\s\S]*?<\/noscript>|<!--[\s\S]*?-->/g, ' ').replace(/<[^>]*>/g, ' ');
+if (/[a-z]I[a-z]/.test(tplText)) fail('template text contains a capital I inside a word');
+
 // every key referenced by the template or code must exist, and every key must be used
 const used = new Set();
-const tpl = read('tools/index.template.html');
 const app = read('app.js');
 (tpl.match(/data-i18n="[^"]+"/g) || []).forEach((m) => used.add(m.slice(11, -1)));
 (tpl.match(/data-i18n-attr="[^"]+"/g) || []).forEach((m) =>

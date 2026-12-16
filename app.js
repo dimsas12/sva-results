@@ -11,7 +11,7 @@
   var ROLLING_DAYS = 30, ROLLING_MIN = 10;
   var UNIT_MIN = 1, UNIT_MAX = 10000;
 
-  var data = { picks: [], settings: { show_titles: true, delay_days: 0, timezone: 'Europe/Athens' }, updated: null, today: null };
+  var data = { picks: [], settings: { show_titles: true, delay_days: 0, timezone: 'Europe/Athens' }, updated: null };
   var state = { lang: 'el', langParam: false, month: 'all', calMonth: null, day: null, sport: '', league: '', result: '',
     asc: false, shown: PAGE, range: 0, unit: 10, year: null };
   var heroAnimated = false;
@@ -43,6 +43,14 @@
     var r = Math.round(n * 100) / 100;
     return (r > 0 ? '+' : '') + num(r === 0 ? 0 : r, 2) + 'u';
   }
+  /* compact axis labels, no decimals: -3, 0, 5 / -€500, €0, €1k, €1.5k */
+  function fmtUnitsAxis(v, step) { return num(v === 0 ? 0 : v, step < 1 ? 1 : 0); }
+  function fmtMoneyAxis(v) {
+    var a = Math.abs(v), sign = v < 0 ? '−' : '';
+    if (a < 1000) return sign + '€' + num(a === 0 ? 0 : a, 0);
+    var k = a / 1000;
+    return sign + '€' + num(k, Number.isInteger(k) ? 0 : 1) + 'k';
+  }
   function fmtPct(n) { return n === null ? '–' : num(n, 1) + '%'; }
   function fmtRoi(n) { return n === null ? '–' : (n > 0 ? '+' : '') + num(n, 1) + '%'; }
   function fmtMoney(v, signed) {
@@ -60,10 +68,6 @@
   function fmtTime(iso) {
     return new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: data.settings.timezone || 'Europe/Athens' })
       .format(new Date(iso));
-  }
-  function todayInTz() {
-    return new Intl.DateTimeFormat('en-CA', { timeZone: data.settings.timezone || 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit' })
-      .format(new Date());
   }
   function monthLabel(ym) { var p = ym.split('-'); return t('month.' + (+p[1])) + ' ' + p[0]; }
   function sportLabel(name) { var k = 'sport.' + name; return I[state.lang][k] !== undefined ? t(k) : name; }
@@ -217,22 +221,8 @@
     C.sparkline($('spark'), chronoCurve(data.picks), t('spark.aria'));
     $('spark').classList.remove('skel-block');
 
-    var dates = data.picks.map(function (p) { return p.date; }).sort();
-    $('badgeDetail').textContent = dates.length
-      ? t('badge.detail', { from: fmtDate(dates[0]), to: fmtDate(dates[dates.length - 1]), n: num(data.picks.length, 0) }) : '';
-
     var up = $('updated');
     if (data.updated) { up.textContent = t('updated', { date: fmtDate(data.updated) }); up.hidden = false; }
-    renderTeaser();
-  }
-
-  /* Only the COUNT of picks posted today. Hidden when the data is stale (not from today). */
-  function renderTeaser() {
-    var box = $('teaser');
-    var td = data.today;
-    if (!td || td.date !== todayInTz() || typeof td.count !== 'number') { box.hidden = true; return; }
-    box.hidden = false;
-    $('teaserCount').textContent = td.count === 0 ? t('teaser.none') : (td.count === 1 ? t('teaser.one') : t('teaser.many', { n: td.count }));
   }
 
   /* ---------- cards ---------- */
@@ -295,7 +285,7 @@
     box.appendChild(holder);
     C.lineChart(holder, pts, {
       aria: t('curve.aria'),
-      fmtY: function (v) { return num(v, 1); },
+      fmtY: fmtUnitsAxis,
       fmtX: fmtDate,
       tip: function (p) { return fmtDate(p.date) + ': ' + fmtUnits(p.v); }
     });
@@ -471,7 +461,7 @@
     else {
       C.lineChart(rb, series, {
         aria: t('chart.rolling'),
-        fmtY: function (v) { return num(v, 0) + '%'; },
+        fmtY: function (v) { return num(v === 0 ? 0 : v, 0) + '%'; },
         fmtX: fmtDate,
         tip: function (p) { return fmtDate(p.date) + ': ' + fmtRoi(p.v); }
       });
@@ -546,7 +536,7 @@
     var pts = chronoCurve(data.picks).map(function (p) { return { date: p.date, v: p.v * u }; });
     C.lineChart($('calcCurve'), pts, {
       aria: t('calc.curve'),
-      fmtY: function (v) { return fmtMoney(v, false); },
+      fmtY: fmtMoneyAxis,
       fmtX: fmtDate,
       tip: function (p) { return fmtDate(p.date) + ': ' + fmtMoney(p.v, true); }
     });
@@ -781,8 +771,7 @@
         data = {
           picks: j.picks || [],
           settings: Object.assign({ show_titles: true, delay_days: 0, timezone: 'Europe/Athens' }, j.settings || {}),
-          updated: j.updated || null,
-          today: j.today || null
+          updated: j.updated || null
         };
         readUrl();
         document.body.classList.remove('is-loading');

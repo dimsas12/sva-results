@@ -67,11 +67,8 @@ d.totals.sports.forEach((r) => ['el', 'en'].forEach((l) => {
   if (!I[l]['sport.' + r.name]) fail(`sport "${r.name}" has no ${l} translation`);
 }));
 
-// new fields: today (count only), odds ranges, rolling 30d, optional posted_at
-if (d.today !== undefined) {
-  if (JSON.stringify(Object.keys(d.today).sort()) !== '["count","date"]') fail('today must contain only date and count');
-  if (!Number.isInteger(d.today.count) || d.today.count < 0) fail('today.count invalid');
-}
+// new fields: odds ranges, rolling 30d, optional posted_at
+if ('today' in d) fail('public.json must not contain a today field');
 const odr = L.oddsRanges(d.picks);
 if (!d.totals.odds_ranges || d.totals.odds_ranges.length !== odr.length) fail('odds_ranges missing');
 else d.totals.odds_ranges.forEach((r, i) => {
