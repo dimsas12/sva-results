@@ -67,5 +67,25 @@ d.totals.sports.forEach((r) => ['el', 'en'].forEach((l) => {
   if (!I[l]['sport.' + r.name]) fail(`sport "${r.name}" has no ${l} translation`);
 }));
 
+// new fields: today (count only), odds ranges, rolling 30d, optional posted_at
+if (d.today !== undefined) {
+  if (JSON.stringify(Object.keys(d.today).sort()) !== '["count","date"]') fail('today must contain only date and count');
+  if (!Number.isInteger(d.today.count) || d.today.count < 0) fail('today.count invalid');
+}
+const odr = L.oddsRanges(d.picks);
+if (!d.totals.odds_ranges || d.totals.odds_ranges.length !== odr.length) fail('odds_ranges missing');
+else d.totals.odds_ranges.forEach((r, i) => {
+  if (r.picks !== odr[i].picks || r.wins !== odr[i].wins || r.losses !== odr[i].losses) fail(`odds range ${i} counts`);
+  if (!near(r.win_pct, odr[i].winPct) || !near(r.breakeven_pct, odr[i].breakEven)) fail(`odds range ${i} win/breakeven`);
+});
+const roll = L.rollingSummary(d.picks, 30), rp = d.totals.rolling_30d;
+if (!rp) fail('rolling_30d missing');
+else if (rp.picks !== roll.picks || !near(rp.units, roll.units)) fail(`rolling_30d ${rp.picks}/${rp.units} vs ${roll.picks}/${roll.units}`);
+d.picks.forEach((p, i) => {
+  if ('posted_at' in p && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/.test(p.posted_at)) fail(`pick ${i} posted_at format`);
+});
+const SECRET = /(github_pat_|ghp_|ghs_|gho_|BEGIN [A-Z ]*PRIVATE KEY|Bearer\s+[A-Za-z0-9._-]{20,})/;
+if (SECRET.test(JSON.stringify(d))) fail('public.json contains a token-like string');
+
 console.log(bad ? `${bad} problem(s)` : `OK: ${d.picks.length} picks, totals/tables/streaks consistent`);
 process.exit(bad ? 1 : 0);

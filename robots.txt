@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dimsas12.github.io/sva-results/sitemap.xml

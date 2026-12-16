@@ -115,7 +115,90 @@
     });
   }
 
+  /* ---------- extra analytics for the charts ---------- */
+
+  var ODDS_BUCKETS = [['lt150', null, 1.5], ['150_179', 1.5, 1.8], ['180_199', 1.8, 2.0],
+    ['200_249', 2.0, 2.5], ['ge250', 2.5, null]];
+
+  /* Win rate by odds range over W+L picks, with the break-even rate (mean of 100/odds). */
+  function oddsRanges(picks) {
+    var wl = picks.filter(function (p) { return p.status === 'W' || p.status === 'L'; });
+    return ODDS_BUCKETS.map(function (b) {
+      var ps = wl.filter(function (p) { return (b[1] === null || p.odds >= b[1]) && (b[2] === null || p.odds < b[2]); });
+      var w = ps.filter(function (p) { return p.status === 'W'; }).length;
+      return {
+        id: b[0], lo: b[1], hi: b[2], picks: ps.length, wins: w, losses: ps.length - w,
+        winPct: ps.length ? w / ps.length * 100 : null,
+        breakEven: ps.length ? ps.reduce(function (s, p) { return s + 100 / p.odds; }, 0) / ps.length : null,
+        small: ps.length < SMALL_SAMPLE
+      };
+    });
+  }
+
+  function windowStats(picks, fromIso, toIso) {
+    return stats(picks.filter(function (p) { return p.date >= fromIso && p.date <= toIso; }));
+  }
+
+  /* Units / ROI over the last `days` days, ending at the newest pick date (matches the exporter). */
+  function rollingSummary(picks, days) {
+    if (!picks.length) return { from: null, to: null, picks: 0, units: 0, roi: null };
+    var last = picks.reduce(function (m, p) { return p.date > m ? p.date : m; }, '');
+    var from = addDays(last, -(days - 1));
+    var s = windowStats(picks, from, last);
+    return { from: from, to: last, picks: s.picks, units: s.units, roi: s.roi };
+  }
+
+  /* Rolling ROI series: one point per pick day, once the window holds at least minPicks W+L picks. */
+  function rollingRoiSeries(picks, days, minPicks) {
+    var dates = Object.keys(groupBy(picks, function (p) { return p.date; })).sort();
+    var out = [];
+    dates.forEach(function (d) {
+      var s = windowStats(picks, addDays(d, -(days - 1)), d);
+      if (s.wins + s.losses >= minPicks && s.roi !== null) out.push({ date: d, roi: s.roi, picks: s.wins + s.losses });
+    });
+    return out;
+  }
+
+  function yearsOf(picks) {
+    var seen = {};
+    picks.forEach(function (p) { seen[p.date.slice(0, 4)] = true; });
+    return Object.keys(seen).sort();
+  }
+
+  /* Calendar-year heatmap grid: weeks (columns) x 7 weekdays (Monday first). Cells outside the year are null. */
+  function heatGrid(picks, year) {
+    var byDay = groupBy(picks.filter(function (p) { return p.date.slice(0, 4) === String(year); }), function (p) { return p.date; });
+    var jan1 = new Date(Date.UTC(+year, 0, 1));
+    var offset = (jan1.getUTCDay() + 6) % 7;
+    var start = addDays(String(year) + '-01-01', -offset);
+    var end = String(year) + '-12-31';
+    var weeks = [];
+    var cur = start;
+    while (cur <= end || weeks.length === 0) {
+      var col = [];
+      for (var r = 0; r < 7; r++) {
+        var day = addDays(cur, r);
+        var inYear = day.slice(0, 4) === String(year);
+        col.push({
+          date: inYear ? day : null,
+          units: inYear && byDay[day] ? stats(byDay[day]).units : null,
+          picks: inYear && byDay[day] ? byDay[day].length : 0
+        });
+      }
+      weeks.push(col);
+      cur = addDays(cur, 7);
+    }
+    return weeks;
+  }
+
+  /* Cumulative units per day for the picks of one month: [{date, cum}] */
+  function monthCurve(picks, ym) {
+    return equityCurve(picks.filter(function (p) { return p.date.slice(0, 7) === ym; }));
+  }
+
   var api = {
+    ODDS_BUCKETS: ODDS_BUCKETS, oddsRanges: oddsRanges, rollingSummary: rollingSummary,
+    rollingRoiSeries: rollingRoiSeries, yearsOf: yearsOf, heatGrid: heatGrid, monthCurve: monthCurve, addDays: addDays,
     SMALL_SAMPLE: SMALL_SAMPLE, MIXED: MIXED, pickUnits: pickUnits, stats: stats, groupBy: groupBy,
     chronological: chronological, sortPicks: sortPicks, equityCurve: equityCurve, curveRange: curveRange,
     extraStats: extraStats, tableRows: tableRows

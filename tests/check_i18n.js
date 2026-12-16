@@ -1,13 +1,16 @@
 // Usage: node tests/check_i18n.js
-// Verifies the translation file and that no text is hard-coded outside it.
+// Verifies the translation file, that no text is hard-coded outside it, and that the generated
+// pages on disk are exactly what tools/gen_pages.js produces from the template + i18n + config.
 const fs = require('fs');
 const path = require('path');
 const I = require('../i18n.js');
-const { generate } = require('../tools/gen_en.js');
+const gen = require('../tools/gen_pages.js');
 
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const GREEK = /[Ͱ-Ͽἀ-῿]/;
+const BANNED = [/risk[- ]?free/i, /sure ?bet/i, /guaranteed (profit|win|income)/i, /easy money/i, /get rich/i,
+  /εγγυημέν[οα]\s+κέρδ/i, /σίγουρ[οα]\s+(κέρδ|στοίχημα)/i, /χωρίς\s+ρίσκο/i, /εύκολα\s+λεφτά/i, /βγάλε\s+(λεφτά|χρήματα)/i];
 let bad = 0;
 const fail = (m) => { console.error('FAIL: ' + m); bad++; };
 
@@ -26,38 +29,40 @@ kEl.forEach((k) => {
   if (!neutral && !GREEK.test(a)) fail(`el "${k}" has no Greek text (untranslated?): ${a}`);
   if (!neutral && a === b) fail(`"${k}" is identical in el and en`);
   if (ph(a) !== ph(b)) fail(`placeholders differ for "${k}"`);
+  BANNED.forEach((re) => { if (re.test(a) || re.test(b)) fail(`"${k}" uses promise wording (${re}): ${a} / ${b}`); });
 });
 
-// every key that code or HTML refers to must exist, and every key must be used
+// every key referenced by the template or code must exist, and every key must be used
 const used = new Set();
-const html = read('index.html');
-(html.match(/data-i18n="[^"]+"/g) || []).forEach((m) => used.add(m.slice(11, -1)));
-(html.match(/data-i18n-attr="[^"]+"/g) || []).forEach((m) =>
-  m.slice(16, -1).split(',').forEach((p) => used.add(p.split(':')[1])));
+const tpl = read('tools/index.template.html');
 const app = read('app.js');
+(tpl.match(/data-i18n="[^"]+"/g) || []).forEach((m) => used.add(m.slice(11, -1)));
+(tpl.match(/data-i18n-attr="[^"]+"/g) || []).forEach((m) =>
+  m.slice(16, -1).split(',').forEach((p) => used.add(p.split(':')[1])));
 (app.match(/\bt\('([^']+)'/g) || []).forEach((m) => { const k = m.slice(3, -1); if (!k.endsWith('.')) used.add(k); });
 (app.match(/showStatus\('([^']+)'/g) || []).forEach((m) => used.add(m.slice(12, -1)));
-['meta.title', 'meta.desc', 'streak.W', 'streak.L', 'pick.status.W', 'pick.status.L', 'pick.status.V',
+['meta.title', 'meta.desc', 'streak.W', 'streak.L', 'streak.none', 'pick.status.W', 'pick.status.L', 'pick.status.V',
   'sport.Mixed parlay'].forEach((k) => used.add(k));
-for (let i = 1; i <= 12; i++) used.add('month.' + i);
+for (let i = 1; i <= 12; i++) { used.add('month.' + i); used.add('monthShort.' + i); }
 for (let i = 1; i <= 7; i++) used.add('wd.' + i);
-used.forEach((k) => { if (!(k in I.en)) fail(`key "${k}" used in code/HTML but not defined`); });
-kEn.forEach((k) => {
-  if (!used.has(k) && !k.startsWith('sport.')) fail(`key "${k}" is defined but never used`);
-});
+for (let i = 1; I.el['faq.q' + i]; i++) { used.add('faq.q' + i); used.add('faq.a' + i); }
+used.forEach((k) => { if (!(k in I.en)) fail(`key "${k}" used in code/template but not defined`); });
+kEn.forEach((k) => { if (!used.has(k) && !k.startsWith('sport.')) fail(`key "${k}" is defined but never used`); });
 
-// no hard-coded Greek in code
-['app.js', 'logic.js'].forEach((f) => { if (GREEK.test(read(f))) fail(f + ' contains Greek text'); });
-const htmlGreek = html.split('\n').filter((l) => GREEK.test(l) && !/<title>|name="description"|og:title|og:description|twitter:title|twitter:description|<noscript>/.test(l));
-htmlGreek.forEach((l) => fail('index.html has hard-coded Greek outside meta/noscript: ' + l.trim()));
+// no hard-coded Greek in code or template (noscript fallback is the one allowed exception)
+['app.js', 'logic.js', 'charts.js', 'sw.js'].forEach((f) => { if (GREEK.test(read(f))) fail(f + ' contains Greek text'); });
+tpl.split('\n').filter((l) => GREEK.test(l) && !/<noscript>/.test(l)).forEach((l) => fail('template has hard-coded Greek: ' + l.trim()));
 
-// en/index.html must be the generated copy of index.html
-if (read('en/index.html') !== generate(html)) fail('en/index.html is out of date: run node tools/gen_en.js');
-// default page meta equals the el strings; en page meta equals the en strings
-if (!html.includes(`<title>${I.el['meta.title']}</title>`)) fail('index.html <title> differs from i18n el');
+// generated files on disk must equal the generator output
+const out = gen.all();
+Object.keys(out).forEach((f) => { if (read(f) !== out[f]) fail(`${f} is out of date: run node tools/gen_pages.js`); });
+if (!read('index.html').includes(`<title>${I.el['meta.title']}</title>`)) fail('index.html <title> differs from i18n el');
 if (!read('en/index.html').includes(`<title>${I.en['meta.title']}</title>`)) fail('en/index.html <title> differs from i18n en');
-if (!/footer\.disclaimer/.test(html)) fail('footer disclaimer missing');
 if (I.en['footer.disclaimer'] !== 'Past results do not guarantee future ones. 18+ only. Gamble responsibly.') fail('EN disclaimer text changed');
+if (I.el['footer.disclaimer'] !== 'Τα προηγούμενα αποτελέσματα δεν εγγυώνται μελλοντικά. Μόνο για 18+. Παίξε υπεύθυνα.') fail('EL disclaimer text changed');
 
-console.log(bad ? `${bad} problem(s)` : `OK: ${kEl.length} keys, el/en in sync, no hard-coded text`);
+// config must keep the Telegram link
+if (!/telegramUrl:\s*["']https:\/\/t\.me\/svaconsult["']/.test(read('config.js'))) fail('telegramUrl in config.js changed');
+
+console.log(bad ? `${bad} problem(s)` : `OK: ${kEl.length} keys, el/en in sync, generated pages current, no hard-coded text`);
 process.exit(bad ? 1 : 0);

@@ -2,7 +2,8 @@
  "updated": "2026-12-16",
  "settings": {
   "show_titles": true,
-  "delay_days": 0
+  "delay_days": 0,
+  "timezone": "Europe/Athens"
  },
  "totals": {
   "all": {
@@ -518,7 +519,71 @@
     "roi_pct": 31.0,
     "small_sample": true
    }
-  ]
+  ],
+  "odds_ranges": [
+   {
+    "id": "lt150",
+    "picks": 1,
+    "wins": 1,
+    "losses": 0,
+    "win_pct": 100.0,
+    "breakeven_pct": 76.34,
+    "units": 0.31,
+    "roi_pct": 31.0,
+    "small_sample": true
+   },
+   {
+    "id": "150_179",
+    "picks": 72,
+    "wins": 49,
+    "losses": 23,
+    "win_pct": 68.06,
+    "breakeven_pct": 58.84,
+    "units": 11.37,
+    "roi_pct": 17.33,
+    "small_sample": false
+   },
+   {
+    "id": "180_199",
+    "picks": 128,
+    "wins": 67,
+    "losses": 61,
+    "win_pct": 52.34,
+    "breakeven_pct": 53.09,
+    "units": -0.37,
+    "roi_pct": -0.31,
+    "small_sample": false
+   },
+   {
+    "id": "200_249",
+    "picks": 49,
+    "wins": 28,
+    "losses": 21,
+    "win_pct": 57.14,
+    "breakeven_pct": 46.21,
+    "units": 9.28,
+    "roi_pct": 21.94,
+    "small_sample": false
+   },
+   {
+    "id": "ge250",
+    "picks": 17,
+    "wins": 6,
+    "losses": 11,
+    "win_pct": 35.29,
+    "breakeven_pct": 32.77,
+    "units": 0.1,
+    "roi_pct": 0.95,
+    "small_sample": false
+   }
+  ],
+  "rolling_30d": {
+   "from": "2026-11-16",
+   "to": "2026-12-15",
+   "picks": 88,
+   "units": 3.81,
+   "roi_pct": 5.26
+  }
  },
  "picks": [
   {
@@ -3491,5 +3556,9 @@
    "units": 0.616,
    "title": "Salon Vilpas vs AEK Under 28.5 total offensive rebounds (Salon Vilpas vs AEK)"
   }
- ]
+ ],
+ "today": {
+  "date": "2026-12-16",
+  "count": 1
+ }
 }

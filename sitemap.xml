@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://dimsas12.github.io/sva-results/</loc>
+    <xhtml:link rel="alternate" hreflang="el" href="https://dimsas12.github.io/sva-results/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dimsas12.github.io/sva-results/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dimsas12.github.io/sva-results/"/>
+    <changefreq>daily</changefreq>
+  </url>
+  <url>
+    <loc>https://dimsas12.github.io/sva-results/en/</loc>
+    <xhtml:link rel="alternate" hreflang="el" href="https://dimsas12.github.io/sva-results/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dimsas12.github.io/sva-results/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dimsas12.github.io/sva-results/"/>
+    <changefreq>daily</changefreq>
+  </url>
+</urlset>

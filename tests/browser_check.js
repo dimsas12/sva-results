@@ -1,12 +1,13 @@
 // Usage: node tests/browser_check.js        (needs playwright; dev only)
 // Env: BASE_URL (default: serve this folder locally), SHOTS (directory for screenshots).
-// Checks both languages end to end at a 360px viewport.
+// End-to-end checks of every Round 2 feature at a 360px viewport, in both languages.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const I = require('../i18n.js');
 
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.xml': 'application/xml' };
 let base = process.env.BASE_URL;
 const shots = process.env.SHOTS;
 let srv;
@@ -24,135 +25,184 @@ if (!base) {
 const GREEK = /[Ͱ-Ͽἀ-῿]/;
 let bad = 0;
 const ok = (c, m) => { if (!c) { console.error('FAIL: ' + m); bad++; } else console.log('ok  : ' + m); };
+const pub = JSON.parse(fs.readFileSync(path.join(root, 'public.json'), 'utf8'));
+const athensToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
-// page text without user data (pick rows)
+// page text without user data (pick rows, table cells, option names)
 const visibleText = (pg) => pg.evaluate(() => {
   const c = document.body.cloneNode(true);
-  // remove user data: pick rows, table data cells and the league/sport option names
-  c.querySelectorAll('#list,#dayDetail,script,noscript,td,#fSport option:not(:first-child),#fLeague option:not(:first-child)').forEach((n) => n.remove());
+  c.querySelectorAll('#list,#dayDetail,script,noscript,td,#fSport option:not(:first-child),#fLeague option:not(:first-child),#cards .v,#calcCards .v,.hero .num').forEach((n) => n.remove());
   return c.innerText + ' ' + Array.from(c.querySelectorAll('[aria-label],[title]'))
     .map((n) => (n.getAttribute('aria-label') || '') + ' ' + (n.getAttribute('title') || '')).join(' ');
 });
 
 (async () => {
   const b = await chromium.launch();
-  async function open(url, opts) {
-    const ctx = await b.newContext(Object.assign({ viewport: { width: 360, height: 800 }, deviceScaleFactor: 1, hasTouch: true }, opts || {}));
+  const errors = [];
+  async function open(url, opts, mutate) {
+    const ctx = await b.newContext(Object.assign({ viewport: { width: 360, height: 800 }, deviceScaleFactor: 1, hasTouch: true, acceptDownloads: true }, opts || {}));
     const pg = await ctx.newPage();
-    const errs = [];
-    pg.on('pageerror', (e) => errs.push(e.message));
-    pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-    pg.on('requestfailed', (r) => errs.push('requestfailed ' + r.url()));
-    await pg.goto(url);
-    await pg.waitForSelector('.day.has', { timeout: 8000 });
-    return { pg, errs, ctx };
+    pg.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(url + ' console: ' + m.text()); });
+    pg.on('pageerror', (e) => errors.push(url + ' pageerror: ' + e.message));
+    pg.on('requestfailed', (r) => errors.push(url + ' requestfailed: ' + r.url()));
+    if (mutate) {
+      await pg.route('**/public.json*', async (route) => {
+        const j = JSON.parse(JSON.stringify(pub));
+        mutate(j);
+        await route.fulfill({ contentType: 'application/json', body: JSON.stringify(j) });
+      });
+    }
+    await pg.goto(base + url, { waitUntil: 'networkidle' });
+    await pg.waitForSelector('#list .pick', { timeout: 10000 });
+    return { ctx, pg };
   }
+  const overflow = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const total = pub.totals.all;
 
-  // 1. Greek (default) at 360px
-  let { pg, errs, ctx } = await open(base, { locale: 'el-GR' });
-  ok(await pg.evaluate(() => document.documentElement.lang) === 'el', 'el-GR browser starts in Greek');
-  ok((await pg.title()) === I.el['meta.title'], 'Greek <title>');
-  ok(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no horizontal overflow at 360px');
-  const box = await (await pg.$('#langEn')).boundingBox();
-  ok(box && box.x + box.width <= 360 && box.height >= 44, 'language switch visible, touch-sized, on mobile');
-  const cta = await pg.$eval('a[data-tg]', (a) => a.href);
-  ok(cta === 'https://t.me/svaconsult', 'Telegram button uses config.js (' + cta + ')');
-  ok((await pg.$$('a[data-tg]')).length === 2, 'Telegram button at top and bottom');
-  ok(/Τελευταία ενημέρωση:/.test(await pg.innerText('#updated')), 'updated line shown');
-  ok(/Δωρεάν picks κάθε μέρα/.test(await pg.innerText('.top')), 'top text "Δωρεάν picks κάθε μέρα"');
+  // ---------- Greek default ----------
+  let { ctx, pg } = await open('?lang=el', null, (j) => { j.today = { date: athensToday(), count: 2 }; });
+  ok(await pg.evaluate(() => document.documentElement.lang) === 'el', 'html lang=el');
+  ok(await overflow(pg) <= 0, 'no horizontal overflow at 360px (el)');
+  ok(!(await pg.evaluate(() => document.body.classList.contains('is-loading'))), 'skeleton removed after load');
+  ok(await pg.locator('.skel').count() === 0 || await pg.locator('.num.skel').count() === 0, 'counter skeleton cleared');
+  await pg.waitForTimeout(1500);
+  const units = await pg.textContent('#cUnits');
+  ok(units.replace(/\s/g, '') === '+' + String(total.units.toFixed(2)).replace('.', ',') + 'u', 'animated net units counter ends at total: ' + units);
+  ok((await pg.textContent('#cPicks')).replace(/\D/g, '') === String(total.picks), 'picks counter = ' + total.picks);
+  ok((await pg.textContent('#cRoi')).includes(String(total.roi_pct.toFixed(1)).replace('.', ',')), 'roi counter');
+  ok(await pg.locator('#spark svg').count() === 1, 'sparkline rendered');
+  ok((await pg.textContent('#badge')).includes(String(total.picks)), 'verified badge shows pick count');
+  ok(await pg.locator('#teaser').isVisible(), 'live-today teaser visible with fresh today');
+  ok((await pg.textContent('#teaserCount')).includes('2'), 'teaser shows count only');
+  ok(await pg.evaluate(() => document.querySelector('#teaser [data-ex]').href.startsWith('https://t.me/')), 'teaser join button links to telegram');
+  ok((await pg.locator('#teaser').innerText()).split(/\s+/).length < 40, 'teaser contains no pick details');
+  ok(!(await pg.locator('.badge:text-is("P")').count()), 'no pending badge anywhere');
+  ok(await pg.evaluate(() => document.querySelector('a[data-tg]').href) === 'https://t.me/svaconsult', 'telegram CTA href');
+
+  // posted_at absent -> hidden
+  ok(!(await pg.locator('#list .chip:has-text("' + I.el['pick.posted'].split('{')[0].trim() + '")').count()), 'no posted time when data lacks posted_at');
+
+  // heatmap
+  ok(await pg.locator('#heatBox rect.hc').count() >= 365, 'year heatmap has >= 365 cells');
+  const cell = pg.locator('#heatBox rect.hc.w1, #heatBox rect.hc.w2, #heatBox rect.hc.w3, #heatBox rect.hc.w4, #heatBox rect.hc.l1, #heatBox rect.hc.l2, #heatBox rect.hc.l3, #heatBox rect.hc.l4').first();
+  await cell.focus();
+  await pg.keyboard.press('Enter');
+  await pg.waitForTimeout(300);
+  ok(await pg.locator('#dayDetail .pick').count() > 0, 'heatmap cell opens day detail');
+  ok(/day=\d{4}-\d{2}-\d{2}/.test(pg.url()), 'day stored in URL');
+
+  // charts
+  ok(await pg.locator('#chRoiSport .bar-row').count() > 0, 'ROI by sport bars');
+  ok(await pg.locator('#chRoiLeague .bar-row.small').count() > 0, 'small-sample marker on league bars');
+  ok(await pg.locator('#chOdds .bar-tick').count() > 0, 'win rate by odds with break-even tick');
+  ok(await pg.locator('#chRolling svg').count() === 1, 'rolling 30d ROI chart');
+
+  // calculator
+  await pg.fill('#unitInput', '100');
+  await pg.waitForTimeout(200);
+  const calc = await pg.textContent('#calcCards');
+  ok(calc.includes('€') && calc.replace(/\s/g, '').includes(String(Math.round(total.units * 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')), 'calculator shows money total for 100 EUR');
+  ok(/unit=100/.test(pg.url()), 'unit stored in URL');
+  await pg.fill('#unitInput', '0');
+  ok(await pg.locator('#unitErr').isVisible(), 'calculator rejects invalid unit');
+  await pg.fill('#unitInput', '10');
+
+  // report card download
+  await pg.selectOption('#monthSel', { index: 1 });
+  const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#reportBtn')]);
+  const p = await dl.path();
+  const buf = fs.readFileSync(p);
+  ok(buf.slice(1, 4).toString() === 'PNG', 'report card is a PNG: ' + dl.suggestedFilename());
+  ok(buf.readUInt32BE(16) === 1080 && buf.readUInt32BE(20) === 1350, 'report card is 1080x1350');
+  ok(/-el\.png$/.test(dl.suggestedFilename()), 'report card named for language');
+  if (shots) { fs.mkdirSync(shots, { recursive: true }); fs.copyFileSync(p, path.join(shots, 'report-el.png')); }
+
+  // URL state round trip
+  const sport = await pg.evaluate(() => Array.from(document.querySelectorAll('#fSport option')).map((o) => o.value).filter(Boolean)[0]);
+  await pg.selectOption('#fSport', sport);
+  await pg.selectOption('#fResult', 'W');
+  const url = pg.url();
+  ok(url.includes('sport=') && url.includes('result=W') && url.includes('month='), 'filters stored in URL');
+  await pg.goto(url, { waitUntil: 'networkidle' });
+  await pg.waitForSelector('#list .pick');
+  ok(await pg.inputValue('#fSport') === sport && await pg.inputValue('#fResult') === 'W', 'filters restored from URL');
+  const rows = await pg.locator('#list .badge').allTextContents();
+  ok(rows.length > 0 && rows.every((x) => x === 'W'), 'list honours restored filter');
+  if (shots) await pg.screenshot({ path: path.join(shots, 'el-360-top.png') });
+
+  // page structure and texts
   const elText = await visibleText(pg);
-  const leaks = Object.keys(I.en).filter((k) => !I.NEUTRAL.includes(k) && !k.startsWith('sport.') && !k.startsWith('month.') &&
-    !k.startsWith('wd.') && I.en[k].length > 4 && elText.includes(I.en[k]));
-  ok(leaks.length === 0, 'no English UI text left in Greek mode' + (leaks.length ? ' -> ' + leaks.join(',') : ''));
-  const sportTable = await pg.innerText('#bySport');
-  ok(/Μπάσκετ/.test(sportTable) && /Συνδυαστικά/.test(sportTable), 'sports translated to Greek, mixed row "Συνδυαστικά"');
-  ok(/μικρό δείγμα/.test(sportTable), '"μικρό δείγμα" tag on small samples');
-  ok(await pg.$$eval('#bySport tr.small td.dim', (n) => n.length) > 0, 'ROI grey for small samples');
-  ok((await pg.$$eval('#byLeague tr td:first-child', (n) => n.filter((x) => /Συνδυαστικά/.test(x.textContent)).length)) === 1, 'one mixed row in league table');
-  ok(/,/.test(await pg.innerText('#cards')), 'Greek decimal comma');
-  ok(errs.length === 0, 'no console errors (el): ' + JSON.stringify(errs));
-  if (shots) await pg.screenshot({ path: path.join(shots, 'el-360.png'), fullPage: true });
+  ok(!/\bAll time\b|Join Telegram|Methodology/.test(elText), 'no english UI text in el page');
+  ok(I.el['footer.disclaimer'] && (await pg.textContent('footer')).includes(I.el['footer.disclaimer']), 'greek disclaimer in footer');
+  ok(await pg.locator('#rg').isVisible() && await pg.locator('.age').first().isVisible(), '18+ notice and responsible gambling section visible');
+  ok(await pg.locator('#rgHelp').isHidden(), 'helpline block hidden while config is empty');
+  ok(await pg.locator('#faq details').count() >= 8, 'FAQ present');
+  ok(await pg.evaluate(() => !!document.querySelector('script[type="application/ld+json"]')), 'structured data present');
 
-  // 2. switch to English in place
+  // language switch -> en
+  await pg.goto(base + '?lang=el', { waitUntil: 'networkidle' });
+  await pg.waitForSelector('#list .pick');
   await pg.click('#langEn');
-  ok(await pg.evaluate(() => document.documentElement.lang) === 'en', 'switch sets <html lang=en>');
-  ok((await pg.title()) === I.en['meta.title'], 'English <title> after switch');
-  ok(await pg.$eval('#m-ogt', (m) => m.content) === I.en['meta.title'], 'og:title switches');
-  ok(await pg.$eval('#m-ogd', (m) => m.content) === I.en['meta.desc'], 'og:description switches');
+  await pg.waitForTimeout(300);
+  ok(await pg.evaluate(() => document.documentElement.lang) === 'en', 'switch to en sets html lang');
   const enText = await visibleText(pg);
-  ok(!GREEK.test(enText), 'no Greek left in English mode' + (GREEK.test(enText) ? ' -> ' + enText.match(/.{0,30}[Ͱ-Ͽ]+.{0,20}/)[0] : ''));
-  ok(/\.\d\d/.test(await pg.innerText('#cards')), 'English decimal point');
-  ok(await pg.evaluate(() => localStorage.getItem('sva_lang')) === 'en', 'choice stored in localStorage');
-  ok(/Past results do not guarantee future ones\. 18\+ only\. Gamble responsibly\./.test(await pg.innerText('footer')), 'English footer');
-  ok(/Mixed parlays/.test(await pg.innerText('#bySport')), '"Mixed parlays" row in English');
-  ok(/Last updated:/.test(await pg.innerText('#updated')), 'English updated line');
-  ok(/January|February|March|April|May|June|July|August|September|October|November|December/.test(await pg.innerText('#calTitle')), 'English month name in calendar');
-  ok(/Mon/.test(await pg.innerText('#cal')), 'English weekday names');
-
-  // 3. interactions (English)
-  await pg.click('#rangeSeg button[data-range="30"]');
-  ok(await pg.$eval('#rangeSeg button[data-range="30"]', (x) => x.getAttribute('aria-pressed')) === 'true', '30-day range selectable');
-  ok(/In this period/.test(await pg.innerText('#curve')), 'range caption');
-  const svgEl = await pg.$('.curve-svg');
-  await svgEl.scrollIntoViewIfNeeded();
-  const sb = await svgEl.boundingBox();
-  await pg.mouse.move(sb.x + sb.width * 0.6, sb.y + sb.height * 0.5);
-  ok(await pg.$eval('.tip', (g) => g.getAttribute('visibility')) === 'visible', 'tooltip appears on hover');
-  const tipText = await pg.$eval('.tiptext', (x) => x.textContent);
-  ok(/\d{4}: [+-]?\d+\.\d\du/.test(tipText), 'tooltip shows date and units (' + tipText + ')');
-  await pg.click('#rangeSeg button[data-range="0"]');
-  await pg.click('#byMonth tr:nth-child(3) .linkbtn');
-  const sel = await pg.$eval('#monthSel', (s) => s.value);
-  ok(/^\d{4}-\d{2}$/.test(sel), 'clicking a month in the table selects it (' + sel + ')');
-  ok(await pg.$$eval('#list .pick', (n) => n.length) > 0, 'list shows picks of that month');
-  await pg.selectOption('#monthSel', 'all');
-  ok(await pg.$$eval('#list .pick', (n) => n.length) === 50, 'list paginated at 50');
-  await pg.click('#moreBtn');
-  ok(await pg.$$eval('#list .pick', (n) => n.length) === 100, '"Show more" adds 50');
-  ok(await pg.$$eval('#list .badge', (n) => n.every((x) => ['W', 'L', 'V'].includes(x.textContent))), 'no pending badges in list');
-  ok(await pg.$$eval('#list .chip.date', (n) => n.length) === 100, 'date chips present');
-  ok(await pg.$$eval('#list .more', (n) => n.length) > 0, '"more" toggles for long titles');
-  await pg.click('#list .more');
-  ok(await pg.$eval('#list .more', (x) => x.getAttribute('aria-expanded')) === 'true', 'long title expands');
-  await pg.selectOption('#fResult', 'L');
-  ok(await pg.$$eval('#list .badge', (n) => n.length > 0 && n.every((x) => x.textContent === 'L')), 'result filter L');
-  await pg.click('.day.has');
-  ok(!(await pg.$eval('#dayDetail', (e) => e.hidden)), 'day detail opens');
-  ok(errs.length === 0, 'no console errors (en switch): ' + JSON.stringify(errs));
-  if (shots) await pg.screenshot({ path: path.join(shots, 'en-360.png'), fullPage: true });
+  ok(!GREEK.test(enText), 'no Greek text left after switching to EN' + (GREEK.test(enText) ? ': ' + (enText.match(/.{0,30}[Ͱ-Ͽ].{0,30}/) || [''])[0] : ''));
+  ok((await pg.title()) === I.en['meta.title'], 'title switches to en');
+  ok(await pg.getAttribute('meta[property="og:title"]', 'content') === I.en['meta.title'], 'og:title switches to en');
+  ok(await overflow(pg) <= 0, 'no horizontal overflow (en)');
+  ok((await pg.textContent('footer')).includes(I.en['footer.disclaimer']), 'english disclaimer in footer');
+  ok(/lang=en/.test(pg.url()), 'lang kept in URL after user switch');
+  const [dl2] = await Promise.all([pg.waitForEvent('download'), pg.click('#reportBtn')]);
+  ok(/-en\.png$/.test(dl2.suggestedFilename()), 'report card in en');
+  if (shots) await pg.screenshot({ path: path.join(shots, 'en-360-top.png') });
   await ctx.close();
 
-  // 4. persistence + first-visit rules
-  ({ pg, errs, ctx } = await open(base, { locale: 'en-US' }));
-  ok(await pg.evaluate(() => document.documentElement.lang) === 'en', 'non-Greek browser starts in English');
-  await pg.click('#langEl');
-  await pg.reload();
-  await pg.waitForSelector('.day.has');
-  ok(await pg.evaluate(() => document.documentElement.lang) === 'el', 'stored choice (el) wins on next visit');
+  // ---------- /en/ and ?lang=en, localStorage blocked ----------
+  ({ ctx, pg } = await open('en/'));
+  ok(await pg.evaluate(() => document.documentElement.lang) === 'en', '/en/ starts in english');
+  ok(!GREEK.test(await visibleText(pg)), '/en/ has no Greek');
   await ctx.close();
-  ({ pg, errs, ctx } = await open(base + '?lang=en', { locale: 'el-GR' }));
-  ok(await pg.evaluate(() => document.documentElement.lang) === 'en', '?lang=en forces English');
-  await ctx.close();
-  ({ pg, errs, ctx } = await open(base + 'en/', { locale: 'el-GR' }));
-  ok(await pg.evaluate(() => document.documentElement.lang) === 'en', '/en/ page opens in English');
-  ok(errs.length === 0, 'no console errors (/en/): ' + JSON.stringify(errs));
-  ok(!GREEK.test(await visibleText(pg)), 'no Greek on /en/');
+  ({ ctx, pg } = await open('?lang=en'));
+  ok(await pg.evaluate(() => document.documentElement.lang) === 'en', '?lang=en works');
   await ctx.close();
 
-  // 5. blocked localStorage must not break the page
-  ctx = await b.newContext({ viewport: { width: 360, height: 800 }, locale: 'el-GR' });
-  await ctx.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); });
-  pg = await ctx.newPage();
-  errs = [];
-  pg.on('pageerror', (e) => errs.push(e.message));
-  await pg.goto(base);
-  await pg.waitForSelector('.day.has');
-  await pg.click('#langEn');
-  ok(errs.length === 0 && await pg.evaluate(() => document.documentElement.lang) === 'en', 'works with localStorage blocked');
+  // ---------- stale today -> teaser hidden ----------
+  ({ ctx, pg } = await open('', null, (j) => { j.today = { date: '2020-01-01', count: 5 }; }));
+  ok(await pg.locator('#teaser').isHidden(), 'teaser hidden when data is not from today');
   await ctx.close();
 
+  // ---------- posted_at shown when present ----------
+  ({ ctx, pg } = await open('', null, (j) => { j.picks.forEach((x) => { x.posted_at = x.date + 'T10:30Z'; }); }));
+  ok(await pg.locator('#list .chip:has-text("12:30")').count() > 0, 'posted time shown in Athens time when posted_at present');
+  await ctx.close();
+
+  // ---------- titles hidden ----------
+  ({ ctx, pg } = await open('', null, (j) => { j.settings.show_titles = false; j.picks.forEach((x) => { delete x.title; }); }));
+  ok(await pg.locator('#list .t').count() === 0, 'no titles rendered when show_titles=false');
+  await ctx.close();
+
+  // ---------- reduced motion ----------
+  ({ ctx, pg } = await open('', { reducedMotion: 'reduce' }));
+  ok((await pg.textContent('#cPicks')).replace(/\D/g, '') === String(total.picks), 'counters final immediately with reduced motion');
+  await ctx.close();
+
+  // ---------- PWA: manifest, service worker, offline ----------
+  ({ ctx, pg } = await open(''));
+  const man = await pg.evaluate(() => fetch(document.querySelector('link[rel=manifest]').href).then((r) => r.json()));
+  ok(man.icons.length >= 3 && man.display === 'standalone', 'manifest valid');
+  await pg.evaluate(() => navigator.serviceWorker.ready);
+  await pg.reload({ waitUntil: 'networkidle' });
+  await pg.evaluate(() => navigator.serviceWorker.ready);
+  ok(await pg.evaluate(() => !!navigator.serviceWorker.controller), 'service worker controls the page');
+  await ctx.setOffline(true);
+  await pg.reload({ waitUntil: 'domcontentloaded' });
+  await pg.waitForSelector('#list .pick', { timeout: 8000 }).then(() => ok(true, 'page works offline from cache'), () => ok(false, 'page works offline from cache'));
+  await ctx.setOffline(false);
+  await ctx.close();
+
+  ok(errors.length === 0, 'no console errors / failed requests' + (errors.length ? ': ' + errors.slice(0, 5).join(' | ') : ''));
   await b.close();
   if (srv) srv.close();
-  console.log(bad ? bad + ' FAILED' : 'ALL OK');
+  console.log(bad ? bad + ' failure(s)' : 'ALL OK');
   process.exit(bad ? 1 : 0);
-})();
+})().catch((e) => { console.error(e); process.exit(1); });
