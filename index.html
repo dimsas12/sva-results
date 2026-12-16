@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>SVA CONSULT – Αποτελέσματα</title>
+<meta name="description" content="Επίσημα αποτελέσματα του καναλιού SVA CONSULT: ολοκληρωμένα picks, καθαρά units, ROI και καμπύλη κερδών.">
+<meta name="theme-color" content="#0d1016">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SVA CONSULT">
+<meta property="og:title" content="SVA CONSULT – Αποτελέσματα">
+<meta property="og:description" content="Ολοκληρωμένα picks, καθαρά units, ROI και καμπύλη κερδών.">
+<meta property="og:url" content="https://dimsas12.github.io/sva-results/">
+<meta property="og:image" content="https://dimsas12.github.io/sva-results/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1016'/%3E%3Cpath d='M6 22l6-7 5 4 9-11' fill='none' stroke='%2334d27a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1 id="brand">SVA CONSULT</h1>
+  <p class="sub">Αποτελέσματα ολοκληρωμένων picks</p>
+</header>
+
+<main>
+  <noscript><p class="empty">Η σελίδα χρειάζεται JavaScript για να εμφανίσει τα αποτελέσματα.</p></noscript>
+  <p id="status" class="empty" hidden></p>
+
+  <section class="bar">
+    <label for="monthSel">Μήνας</label>
+    <select id="monthSel"></select>
+  </section>
+
+  <section class="cards" id="cards" aria-label="Σύνολα"></section>
+
+  <section>
+    <h2>Καμπύλη κερδών <span class="muted">(αθροιστικά units)</span></h2>
+    <div id="curve" class="chart"></div>
+  </section>
+
+  <section>
+    <div class="calhead">
+      <button id="prevM" aria-label="Προηγούμενος μήνας">‹</button>
+      <h2 id="calTitle">Ημερολόγιο</h2>
+      <button id="nextM" aria-label="Επόμενος μήνας">›</button>
+    </div>
+    <div id="cal" class="cal"></div>
+    <div id="dayDetail" class="day-detail" hidden></div>
+  </section>
+
+  <section>
+    <h2>Ανά άθλημα</h2>
+    <div class="tablewrap"><table id="bySport"></table></div>
+  </section>
+
+  <section>
+    <h2>Ανά πρωτάθλημα</h2>
+    <div class="tablewrap"><table id="byLeague"></table></div>
+  </section>
+
+  <section>
+    <h2>Picks</h2>
+    <div class="filters">
+      <select id="fSport" aria-label="Άθλημα"></select>
+      <select id="fLeague" aria-label="Πρωτάθλημα"></select>
+      <select id="fResult" aria-label="Αποτέλεσμα">
+        <option value="">Όλα τα αποτελέσματα</option>
+        <option value="W">Κερδισμένα (W)</option>
+        <option value="L">Χαμένα (L)</option>
+        <option value="V">Άκυρα (V)</option>
+      </select>
+      <button id="sortBtn" type="button">Νεότερα πρώτα ↓</button>
+    </div>
+    <div id="list" class="list"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Τα προηγούμενα αποτελέσματα δεν εγγυώνται μελλοντικά. Μόνο για 18+. Παίξε υπεύθυνα.</p>
+  <p><a id="tg" rel="noopener noreferrer" target="_blank" href="#">Telegram κανάλι</a></p>
+</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
