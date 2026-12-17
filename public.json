@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "settings": {
   "show_titles": true,
   "delay_days": 0,
@@ -7,19 +7,19 @@
  },
  "totals": {
   "all": {
-   "picks": 270,
-   "wins": 151,
-   "losses": 116,
+   "picks": 278,
+   "wins": 154,
+   "losses": 121,
    "voids": 3,
-   "units": 20.69,
-   "staked": 238.4,
-   "roi_pct": 8.68,
-   "hit_pct": 56.55,
+   "units": 20.07,
+   "staked": 242.2,
+   "roi_pct": 8.29,
+   "hit_pct": 56.0,
    "avg_odds": 1.99,
    "best_win_streak": 11,
    "worst_loss_streak": 4,
    "current_streak": {
-    "type": "W",
+    "type": "L",
     "len": 3
    },
    "max_drawdown": 7.51
@@ -86,35 +86,35 @@
     "hit_pct": 53.93
    },
    "2026-12": {
-    "picks": 44,
-    "wins": 26,
-    "losses": 18,
+    "picks": 52,
+    "wins": 29,
+    "losses": 23,
     "voids": 0,
-    "units": 3.59,
-    "staked": 33.9,
-    "roi_pct": 10.6,
-    "hit_pct": 59.09
+    "units": 2.97,
+    "staked": 37.7,
+    "roi_pct": 7.88,
+    "hit_pct": 55.77
    }
   },
   "sports": [
    {
     "name": "Basketball",
-    "picks": 143,
-    "wins": 82,
-    "losses": 60,
+    "picks": 150,
+    "wins": 85,
+    "losses": 64,
     "voids": 1,
-    "units": 15.66,
-    "roi_pct": 12.47,
+    "units": 15.54,
+    "roi_pct": 12.05,
     "small_sample": false
    },
    {
     "name": "Football",
-    "picks": 87,
+    "picks": 88,
     "wins": 51,
-    "losses": 35,
+    "losses": 36,
     "voids": 1,
-    "units": 10.37,
-    "roi_pct": 13.65,
+    "units": 9.87,
+    "roi_pct": 12.9,
     "small_sample": false
    },
    {
@@ -171,22 +171,22 @@
   "leagues": [
    {
     "name": "NBA",
-    "picks": 62,
-    "wins": 33,
-    "losses": 28,
+    "picks": 66,
+    "wins": 34,
+    "losses": 31,
     "voids": 1,
-    "units": 3.86,
-    "roi_pct": 7.33,
+    "units": 3.28,
+    "roi_pct": 6.01,
     "small_sample": false
    },
    {
     "name": "EuroLeague",
-    "picks": 33,
-    "wins": 20,
-    "losses": 13,
+    "picks": 36,
+    "wins": 22,
+    "losses": 14,
     "voids": 0,
-    "units": 5.95,
-    "roi_pct": 20.75,
+    "units": 6.41,
+    "roi_pct": 21.29,
     "small_sample": false
    },
    {
@@ -350,6 +350,16 @@
     "small_sample": true
    },
    {
+    "name": "Copa del Rey",
+    "picks": 3,
+    "wins": 2,
+    "losses": 1,
+    "voids": 0,
+    "units": 0.64,
+    "roi_pct": 33.58,
+    "small_sample": true
+   },
+   {
     "name": "Ligue 1",
     "picks": 2,
     "wins": 2,
@@ -377,16 +387,6 @@
     "voids": 0,
     "units": 1.34,
     "roi_pct": 76.71,
-    "small_sample": true
-   },
-   {
-    "name": "Copa del Rey",
-    "picks": 2,
-    "wins": 2,
-    "losses": 0,
-    "voids": 0,
-    "units": 1.14,
-    "roi_pct": 81.29,
     "small_sample": true
    },
    {
@@ -534,35 +534,35 @@
    },
    {
     "id": "150_179",
-    "picks": 72,
-    "wins": 49,
-    "losses": 23,
-    "win_pct": 68.06,
-    "breakeven_pct": 58.84,
-    "units": 11.37,
-    "roi_pct": 17.33,
+    "picks": 75,
+    "wins": 51,
+    "losses": 24,
+    "win_pct": 68.0,
+    "breakeven_pct": 58.82,
+    "units": 11.53,
+    "roi_pct": 17.12,
     "small_sample": false
    },
    {
     "id": "180_199",
-    "picks": 128,
+    "picks": 130,
     "wins": 67,
-    "losses": 61,
-    "win_pct": 52.34,
-    "breakeven_pct": 53.09,
-    "units": -0.37,
-    "roi_pct": -0.31,
+    "losses": 63,
+    "win_pct": 51.54,
+    "breakeven_pct": 53.07,
+    "units": -1.17,
+    "roi_pct": -0.97,
     "small_sample": false
    },
    {
     "id": "200_249",
-    "picks": 49,
-    "wins": 28,
-    "losses": 21,
-    "win_pct": 57.14,
-    "breakeven_pct": 46.21,
-    "units": 9.28,
-    "roi_pct": 21.94,
+    "picks": 52,
+    "wins": 29,
+    "losses": 23,
+    "win_pct": 55.77,
+    "breakeven_pct": 46.23,
+    "units": 9.3,
+    "roi_pct": 21.33,
     "small_sample": false
    },
    {
@@ -578,11 +578,11 @@
    }
   ],
   "rolling_30d": {
-   "from": "2026-11-16",
-   "to": "2026-12-15",
-   "picks": 88,
-   "units": 3.81,
-   "roi_pct": 5.26
+   "from": "2026-11-17",
+   "to": "2026-12-16",
+   "picks": 92,
+   "units": 5.05,
+   "roi_pct": 6.98
   }
  },
  "picks": [
@@ -3555,6 +3555,94 @@
    "status": "W",
    "units": 0.616,
    "title": "Salon Vilpas vs AEK Under 28.5 total offensive rebounds (Salon Vilpas vs AEK)"
+  },
+  {
+   "date": "2026-12-16",
+   "sport": "Basketball",
+   "league": "EuroLeague",
+   "mixed": false,
+   "odds": 1.7,
+   "stake_pct": 0.6,
+   "status": "W",
+   "units": 0.42,
+   "title": "Moses Wright (Olimpia Milano) Under 7.5 rebounds (Besiktas vs Olimpia Milano)"
+  },
+  {
+   "date": "2026-12-16",
+   "sport": "Basketball",
+   "league": "EuroLeague",
+   "mixed": false,
+   "odds": 1.67,
+   "stake_pct": 0.5,
+   "status": "W",
+   "units": 0.335,
+   "title": "Devon Hall (Olimpia Milano) Under 4.5 assists (Besiktas vs Olimpia Milano)"
+  },
+  {
+   "date": "2026-12-16",
+   "sport": "Basketball",
+   "league": "EuroLeague",
+   "mixed": false,
+   "odds": 2.1,
+   "stake_pct": 0.3,
+   "status": "L",
+   "units": -0.3,
+   "title": "Nick Weiler-Babb (Crvena Zvezda) Under 3.5 assists (Panathinaikos vs Crvena Zvezda)"
+  },
+  {
+   "date": "2026-12-16",
+   "sport": "Football",
+   "league": "Copa del Rey",
+   "mixed": false,
+   "odds": 1.93,
+   "stake_pct": 0.5,
+   "status": "L",
+   "units": -0.5,
+   "title": "Girona vs Alaves Over 4.5 total cards (Girona vs Alaves)"
+  },
+  {
+   "date": "2026-12-16",
+   "sport": "Basketball",
+   "league": "NBA",
+   "mixed": false,
+   "odds": 2.2,
+   "stake_pct": 0.6,
+   "status": "W",
+   "units": 0.72,
+   "title": "Desmond Bane (Orlando Magic) Under 3.5 rebounds (Orlando Magic vs Cleveland Cavaliers)"
+  },
+  {
+   "date": "2026-12-16",
+   "sport": "Basketball",
+   "league": "NBA",
+   "mixed": false,
+   "odds": 1.77,
+   "stake_pct": 0.6,
+   "status": "L",
+   "units": -0.6,
+   "title": "Rui Hachimura (LA Clippers) Over 12.5 points (Charlotte Hornets vs LA Clippers)"
+  },
+  {
+   "date": "2026-12-16",
+   "sport": "Basketball",
+   "league": "NBA",
+   "mixed": false,
+   "odds": 2.15,
+   "stake_pct": 0.4,
+   "status": "L",
+   "units": -0.4,
+   "title": "Brandin Podziemski (Golden State Warriors) Over 2.5 3-pointers made (Indiana Pacers vs Golden State Warriors)"
+  },
+  {
+   "date": "2026-12-16",
+   "sport": "Basketball",
+   "league": "NBA",
+   "mixed": false,
+   "odds": 1.92,
+   "stake_pct": 0.3,
+   "status": "L",
+   "units": -0.3,
+   "title": "Donovan Mitchell (Cleveland Cavaliers) Under 2.5 3-pointers made (Orlando Magic vs Cleveland Cavaliers)"
   }
  ]
 }
