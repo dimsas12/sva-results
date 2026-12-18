@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18",
+ "updated": "2026-12-19",
  "settings": {
   "show_titles": true,
   "delay_days": 0,
@@ -7,20 +7,20 @@
  },
  "totals": {
   "all": {
-   "picks": 279,
-   "wins": 154,
-   "losses": 122,
+   "picks": 284,
+   "wins": 155,
+   "losses": 126,
    "voids": 3,
-   "units": 19.67,
-   "staked": 242.6,
-   "roi_pct": 8.11,
-   "hit_pct": 55.8,
+   "units": 18.27,
+   "staked": 245.2,
+   "roi_pct": 7.45,
+   "hit_pct": 55.16,
    "avg_odds": 1.99,
    "best_win_streak": 11,
-   "worst_loss_streak": 4,
+   "worst_loss_streak": 7,
    "current_streak": {
     "type": "L",
-    "len": 4
+    "len": 1
    },
    "max_drawdown": 7.51
   },
@@ -86,35 +86,35 @@
     "hit_pct": 53.93
    },
    "2026-12": {
-    "picks": 53,
-    "wins": 29,
-    "losses": 24,
+    "picks": 58,
+    "wins": 30,
+    "losses": 28,
     "voids": 0,
-    "units": 2.57,
-    "staked": 38.1,
-    "roi_pct": 6.74,
-    "hit_pct": 54.72
+    "units": 1.17,
+    "staked": 40.7,
+    "roi_pct": 2.87,
+    "hit_pct": 51.72
    }
   },
   "sports": [
    {
     "name": "Basketball",
-    "picks": 151,
+    "picks": 153,
     "wins": 85,
-    "losses": 65,
+    "losses": 67,
     "voids": 1,
-    "units": 15.14,
-    "roi_pct": 11.7,
+    "units": 14.14,
+    "roi_pct": 10.85,
     "small_sample": false
    },
    {
     "name": "Football",
-    "picks": 88,
-    "wins": 51,
-    "losses": 36,
+    "picks": 91,
+    "wins": 52,
+    "losses": 38,
     "voids": 1,
-    "units": 9.87,
-    "roi_pct": 12.9,
+    "units": 9.47,
+    "roi_pct": 12.13,
     "small_sample": false
    },
    {
@@ -181,12 +181,12 @@
    },
    {
     "name": "EuroLeague",
-    "picks": 37,
+    "picks": 39,
     "wins": 22,
-    "losses": 15,
+    "losses": 17,
     "voids": 0,
-    "units": 6.01,
-    "roi_pct": 19.7,
+    "units": 5.01,
+    "roi_pct": 15.9,
     "small_sample": false
    },
    {
@@ -360,6 +360,16 @@
     "small_sample": true
    },
    {
+    "name": "Serie A",
+    "picks": 3,
+    "wins": 1,
+    "losses": 2,
+    "voids": 0,
+    "units": -0.52,
+    "roi_pct": -24.95,
+    "small_sample": true
+   },
+   {
     "name": "Ligue 1",
     "picks": 2,
     "wins": 2,
@@ -390,13 +400,13 @@
     "small_sample": true
    },
    {
-    "name": "Serie A",
+    "name": "Bundesliga",
     "picks": 2,
     "wins": 1,
     "losses": 1,
     "voids": 0,
-    "units": 0.08,
-    "roi_pct": 5.07,
+    "units": 0.31,
+    "roi_pct": 21.0,
     "small_sample": true
    },
    {
@@ -460,16 +470,6 @@
     "small_sample": true
    },
    {
-    "name": "Bundesliga",
-    "picks": 1,
-    "wins": 1,
-    "losses": 0,
-    "voids": 0,
-    "units": 0.71,
-    "roi_pct": 65.0,
-    "small_sample": true
-   },
-   {
     "name": "Switzerland",
     "picks": 1,
     "wins": 1,
@@ -497,6 +497,16 @@
     "voids": 0,
     "units": 0.61,
     "roi_pct": 76.0,
+    "small_sample": true
+   },
+   {
+    "name": "Eredivisie",
+    "picks": 1,
+    "wins": 1,
+    "losses": 0,
+    "voids": 0,
+    "units": 0.6,
+    "roi_pct": 100.0,
     "small_sample": true
    },
    {
@@ -556,13 +566,13 @@
    },
    {
     "id": "200_249",
-    "picks": 52,
-    "wins": 29,
-    "losses": 23,
-    "win_pct": 55.77,
-    "breakeven_pct": 46.23,
-    "units": 9.3,
-    "roi_pct": 21.33,
+    "picks": 57,
+    "wins": 30,
+    "losses": 27,
+    "win_pct": 52.63,
+    "breakeven_pct": 46.27,
+    "units": 7.9,
+    "roi_pct": 17.1,
     "small_sample": false
    },
    {
@@ -578,11 +588,11 @@
    }
   ],
   "rolling_30d": {
-   "from": "2026-11-18",
-   "to": "2026-12-17",
-   "picks": 92,
-   "units": 3.61,
-   "roi_pct": 5.03
+   "from": "2026-11-19",
+   "to": "2026-12-18",
+   "picks": 94,
+   "units": -0.29,
+   "roi_pct": -0.4
   }
  },
  "picks": [
@@ -3654,6 +3664,61 @@
    "status": "L",
    "units": -0.4,
    "title": "Antonio Blakeney (Hapoel Tel Aviv) Under 15.5 points (Hapoel Tel Aviv vs Zalgiris Kaunas)"
+  },
+  {
+   "date": "2026-12-18",
+   "sport": "Basketball",
+   "league": "EuroLeague",
+   "mixed": false,
+   "odds": 2.12,
+   "stake_pct": 0.5,
+   "status": "L",
+   "units": -0.5,
+   "title": "Brancou Badio (Panathinaikos) Over 1.5 assists (Bayern Munich vs Panathinaikos)"
+  },
+  {
+   "date": "2026-12-18",
+   "sport": "Basketball",
+   "league": "EuroLeague",
+   "mixed": false,
+   "odds": 2.2,
+   "stake_pct": 0.5,
+   "status": "L",
+   "units": -0.5,
+   "title": "Wendell Moore Jr. (Virtus Bologna) Over 3.5 rebounds (Barcelona vs Virtus Bologna)"
+  },
+  {
+   "date": "2026-12-18",
+   "sport": "Football",
+   "league": "Serie A",
+   "mixed": false,
+   "odds": 2.07,
+   "stake_pct": 0.6,
+   "status": "L",
+   "units": -0.6,
+   "title": "Lassana Coulibaly (Lecce) Over 1.5 fouls won (Lecce vs Inter)"
+  },
+  {
+   "date": "2026-12-18",
+   "sport": "Football",
+   "league": "Eredivisie",
+   "mixed": false,
+   "odds": 2.0,
+   "stake_pct": 0.6,
+   "status": "W",
+   "units": 0.6,
+   "title": "Abdelnour Soualhia (Telstar) Over 1.5 fouls won (Telstar vs Willem II)"
+  },
+  {
+   "date": "2026-12-18",
+   "sport": "Football",
+   "league": "Bundesliga",
+   "mixed": false,
+   "odds": 2.35,
+   "stake_pct": 0.4,
+   "status": "L",
+   "units": -0.4,
+   "title": "Niclas Füllkrug (Werder Bremen) Over 1.5 fouls committed (Bayern Munich vs Werder Bremen)"
   }
  ]
 }
