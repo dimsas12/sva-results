@@ -7,19 +7,19 @@
  },
  "totals": {
   "all": {
-   "picks": 284,
-   "wins": 155,
+   "picks": 285,
+   "wins": 156,
    "losses": 126,
    "voids": 3,
-   "units": 18.27,
-   "staked": 245.2,
-   "roi_pct": 7.45,
-   "hit_pct": 55.16,
+   "units": 19.11,
+   "staked": 246.0,
+   "roi_pct": 7.77,
+   "hit_pct": 55.32,
    "avg_odds": 1.99,
    "best_win_streak": 11,
    "worst_loss_streak": 7,
    "current_streak": {
-    "type": "L",
+    "type": "W",
     "len": 1
    },
    "max_drawdown": 7.51
@@ -86,25 +86,25 @@
     "hit_pct": 53.93
    },
    "2026-12": {
-    "picks": 58,
-    "wins": 30,
+    "picks": 59,
+    "wins": 31,
     "losses": 28,
     "voids": 0,
-    "units": 1.17,
-    "staked": 40.7,
-    "roi_pct": 2.87,
-    "hit_pct": 51.72
+    "units": 2.01,
+    "staked": 41.5,
+    "roi_pct": 4.84,
+    "hit_pct": 52.54
    }
   },
   "sports": [
    {
     "name": "Basketball",
-    "picks": 153,
-    "wins": 85,
+    "picks": 154,
+    "wins": 86,
     "losses": 67,
     "voids": 1,
-    "units": 14.14,
-    "roi_pct": 10.85,
+    "units": 14.98,
+    "roi_pct": 11.42,
     "small_sample": false
    },
    {
@@ -171,12 +171,12 @@
   "leagues": [
    {
     "name": "NBA",
-    "picks": 66,
-    "wins": 34,
+    "picks": 67,
+    "wins": 35,
     "losses": 31,
     "voids": 1,
-    "units": 3.28,
-    "roi_pct": 6.01,
+    "units": 4.12,
+    "roi_pct": 7.44,
     "small_sample": false
    },
    {
@@ -566,13 +566,13 @@
    },
    {
     "id": "200_249",
-    "picks": 57,
-    "wins": 30,
+    "picks": 58,
+    "wins": 31,
     "losses": 27,
-    "win_pct": 52.63,
-    "breakeven_pct": 46.27,
-    "units": 7.9,
-    "roi_pct": 17.1,
+    "win_pct": 53.45,
+    "breakeven_pct": 46.31,
+    "units": 8.74,
+    "roi_pct": 18.6,
     "small_sample": false
    },
    {
@@ -590,9 +590,9 @@
   "rolling_30d": {
    "from": "2026-11-19",
    "to": "2026-12-18",
-   "picks": 94,
-   "units": -0.29,
-   "roi_pct": -0.4
+   "picks": 95,
+   "units": 0.55,
+   "roi_pct": 0.76
   }
  },
  "picks": [
@@ -3719,6 +3719,17 @@
    "status": "L",
    "units": -0.4,
    "title": "Niclas Füllkrug (Werder Bremen) Over 1.5 fouls committed (Bayern Munich vs Werder Bremen)"
+  },
+  {
+   "date": "2026-12-18",
+   "sport": "Basketball",
+   "league": "NBA",
+   "mixed": false,
+   "odds": 2.05,
+   "stake_pct": 0.8,
+   "status": "W",
+   "units": 0.84,
+   "title": "Domantas Sabonis (Sacramento Kings) Over 11.5 rebounds (New Orleans Pelicans vs Sacramento Kings)"
   }
  ]
 }
