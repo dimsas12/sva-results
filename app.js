@@ -13,6 +13,8 @@
   var PAGES = { home: '', nba: 'nba/', europe: 'european-basketball/', football: 'football/' };
   var lang = 'el';
   var singles = [];
+  var relayout = function () {}; // set by the night scene: its dots are placed from the size of the texts
+  document.documentElement.classList.add('ready'); // the motion in style.css waits for this, so a page whose script failed stays readable
 
   /* ---------- helpers ---------- */
 
@@ -101,7 +103,7 @@
     each('[data-contact]', function (a) { if (contact) a.href = contact; else a.hidden = true; });
     renderResponsible();
     each('[data-count]', function (n) { if (!n.counting) n.textContent = num(+n.getAttribute('data-count'), 0); });
-    if (ON_HOME) { if (claimIsOld()) dropClaim(); renderStake(); renderPlans(); }
+    if (ON_HOME) { if (claimIsOld()) dropClaim(); splitWords($('heroTitle')); renderStake(); renderPlans(); requestAnimationFrame(relayout); }
   }
 
   function renderResponsible() {
@@ -126,21 +128,51 @@
   function claimIsOld() { return !cfg.record || new Date().toISOString().slice(0, 10) > cfg.record.goodUntil; }
   function dropClaim() {
     $('months').hidden = true;
+    $('monthsNote').hidden = true;
     $('heroTitle').textContent = t('hero.fallback');
   }
 
-  /* what a stake is in euros at the visitor's own bankroll */
+  /* the headline: one masked span per word, so each word rises on its own */
+  function splitWords(h) {
+    var words = h.textContent.split(' ');
+    h.setAttribute('aria-label', words.join(' '));
+    clear(h);
+    words.forEach(function (w, i) {
+      var mask = el('span', 'w'), word = el('span', null, w);
+      mask.setAttribute('aria-hidden', 'true');
+      word.style.setProperty('--i', i);
+      mask.appendChild(word);
+      if (i) h.appendChild(document.createTextNode(' '));
+      h.appendChild(mask);
+    });
+  }
+
+  /* what a stake is in euros at the visitor's own bankroll: the rows are built once and then only updated,
+   * so the bars behind them can glide while the slider moves */
   function renderStake() {
-    var bank = +$('bankRange').value, box = $('stakeRows');
+    var range = $('bankRange'), bank = +range.value, box = $('stakeRows'), grid = $('bank');
     $('bankOut').textContent = price(bank);
-    $('bankRange').setAttribute('aria-valuetext', price(bank));
-    clear(box);
-    STAKES.forEach(function (s) {
+    range.setAttribute('aria-valuetext', price(bank));
+    range.style.setProperty('--p', (bank - range.min) / (range.max - range.min));
+    if (!box.firstChild) STAKES.forEach(function () {
       var row = el('div');
-      row.appendChild(el('dt', null, t('stake.row', { pct: num(s, 1) + '%' })));
-      row.appendChild(el('dd', null, price(Math.round(bank * s) / 100)));
+      row.appendChild(el('dt'));
+      row.appendChild(el('dd'));
       box.appendChild(row);
     });
+    STAKES.forEach(function (s, i) {
+      var row = box.children[i], euros = Math.round(bank * s) / 100;
+      row.firstChild.textContent = t('stake.row', { pct: num(s, 1) + '%' });
+      row.lastChild.textContent = price(euros);
+      row.style.setProperty('--w', euros / (range.max * STAKES[STAKES.length - 1] / 100));
+    });
+    /* the bankroll as 100 squares of 1%: the first three are filled as far as each stake goes */
+    if (!grid.firstChild) for (var k = 0; k < 100; k++) {
+      var cell = el('i');
+      if (k < STAKES.length) { cell.className = 's'; cell.style.setProperty('--f', STAKES[k] * 100 + '%'); }
+      cell.style.setProperty('--k', k);
+      grid.appendChild(cell);
+    }
   }
 
   function renderPlans() {
@@ -226,8 +258,8 @@
 
   /* adds .in once an element is on screen */
   function watchReveals() {
-    var all = document.querySelectorAll('.wipe,.sport,.slip,.cutlist li,.facts div,.stake-rows,.plan,.count');
-    if (!window.IntersectionObserver || calm()) { each('.wipe,.slip', function (n) { n.classList.add('in'); }); return; }
+    var all = document.querySelectorAll('.wipe,.sport,.slip,.cutlist li,.facts div,.stake-rows,.bank,.plan,.count,.faq-item');
+    if (!window.IntersectionObserver || calm()) { Array.prototype.forEach.call(all, function (n) { n.classList.add('in'); }); return; }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
@@ -240,48 +272,176 @@
     Array.prototype.forEach.call(all, function (n) { io.observe(n); });
   }
 
-  /* the pinned night: each beat of the scroll cuts more names, until two are left, then says how they ended */
+  /* The pinned night. One canvas of 3,314 dots, one per price compared that night. The scroll position alone decides
+   * what every dot does, so scrolling back plays it backwards and nothing runs on a timer: all but 89 fall, twelve of
+   * those fly to a name each, the cuts strike names out, and the two that are left turn green. */
   function watchScroll() {
-    var night = $('night'), beats = night ? night.querySelectorAll('.beats li') : [], names = night ? night.querySelectorAll('.names li') : [];
-    var bar = $('progress'), at = -1, queued = false;
-    function beat(i) {
-      if (i === at) return;
-      var was = at;
-      at = i;
-      Array.prototype.forEach.call(beats, function (b, k) { b.className = k === i ? 'now' : k < i ? 'past' : ''; });
+    var night = $('night'), bar = $('progress'), queued = false;
+    var canvas = $('dots'), ctx = night && canvas.getContext && canvas.getContext('2d');
+    var pinned = !!ctx && !calm();
+    var beats, names, ticks, scene, field;
+    var N = 3314, KEPT = 89, BEATS = 8;
+    var gx, gy, tx, ty, r1, r2, kind, row, kept = [];
+    var W = 0, H = 0, step = 8, top = 0, bottom = 0, at = -1, cur = 0, goal = 0, inCur = 0, inGoal = 0, raf = 0, lastW = 0;
+    function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    function ease(v) { return 1 - Math.pow(1 - v, 3); }
+
+    function setUp() {
+      beats = night.querySelectorAll('.beats li'); names = night.querySelectorAll('.names li'); ticks = night.querySelectorAll('.meter i');
+      scene = night.querySelector('.scene'); field = $('field');
+      gx = new Float32Array(N); gy = new Float32Array(N); tx = new Float32Array(N); ty = new Float32Array(N);
+      r1 = new Float32Array(N); r2 = new Float32Array(N); kind = new Int8Array(N); row = new Int8Array(N);
+      /* seeded, so the same 89 survive on every visit */
+      var seed = 20261221, order = [], i;
+      function rnd() { seed = (seed + 0x6D2B79F5) | 0; var v = Math.imul(seed ^ (seed >>> 15), 1 | seed); v = (v + Math.imul(v ^ (v >>> 7), 61 | v)) ^ v; return ((v ^ (v >>> 14)) >>> 0) / 4294967296; }
+      for (i = 0; i < N; i++) { r1[i] = rnd(); r2[i] = rnd(); order.push(i); }
+      for (i = N - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), x = order[i]; order[i] = order[j]; order[j] = x; }
+      kept = order.slice(0, KEPT);
+      night.classList.add('live');
+    }
+
+    function layout() {
+      var sr = scene.getBoundingClientRect(), fr = field.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2), i;
+      W = sr.width; H = sr.height;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var fx = fr.left - sr.left, fy = fr.top - sr.top, fw = fr.width, fh = fr.height;
+      var cols = Math.ceil(Math.sqrt(N * fw / fh)), rows = Math.ceil(N / cols);
+      step = Math.min(fw / cols, fh / rows);
+      var ox = fx + (fw - step * (cols - 1)) / 2, oy = fy + (fh - step * (rows - 1)) / 2;
+      top = oy; bottom = oy + step * (rows - 1);
+      for (i = 0; i < N; i++) { gx[i] = ox + (i % cols) * step; gy[i] = oy + Math.floor(i / cols) * step; }
+      /* twelve of the 89 go to a name each, top to bottom; the other 77 wait in a strip beside the names */
+      var list = night.querySelector('.names').getBoundingClientRect(), wide = W >= 900;
+      var byY = kept.slice().sort(function (a, b) { return gy[a] - gy[b] || gx[a] - gx[b]; });
+      var gap = Math.floor(byY.length / names.length), named = {}, rest = 0;
+      for (i = 0; i < names.length; i++) {
+        var k = byY[i * gap + (gap >> 1)], r = names[i].getBoundingClientRect();
+        named[k] = 1; kind[k] = 2; row[k] = i;
+        tx[k] = list.left - sr.left + (wide ? 12 : 8); ty[k] = r.top - sr.top + r.height / 2;
+      }
+      var per = wide ? 11 : 39, sp = wide ? 9 : Math.min(8, (fw - 8) / per);
+      kept.forEach(function (q) {
+        if (named[q]) return;
+        kind[q] = 1;
+        if (wide) { tx[q] = fx + fw - 12 - (rest % per) * sp; ty[q] = list.top - sr.top + 6 + Math.floor(rest / per) * sp; }
+        else { tx[q] = fx + 4 + (rest % per) * sp; ty[q] = list.top - sr.top - 26 + Math.floor(rest / per) * sp; }
+        rest++;
+      });
+    }
+
+    /* p runs from 0 to 8: the whole number is the beat, the fraction how far into it */
+    function paint(p, enter) {
+      var i, j, a, x, y, r, c, m, base = Math.max(1, step * 0.25);
+      var band = step * 5, scan = top + (p < 1 ? p : 2) * (bottom - top + band * 2) - band;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#7fa8ff';
+      for (i = 0; i < N; i++) {
+        if (kind[i]) continue;
+        c = clamp((p - 1 - r1[i] * 0.26) / 0.18);
+        if (c >= 1) continue;
+        a = clamp((enter * 1.5 - (gy[i] / H) * 0.9 - r2[i] * 0.3) / 0.12) * (0.34 + r2[i] * 0.36);
+        if (a <= 0) continue;
+        m = Math.abs(gy[i] - scan) / band; // the reading line that runs down the field while the prices are compared
+        if (m < 1) a = Math.min(1, a + (1 - m) * 0.7);
+        ctx.globalAlpha = a * (1 - c);
+        ctx.fillRect(gx[i] - base, gy[i] - base + c * c * 46, base * 2, base * 2);
+      }
+      for (j = 0; j < kept.length; j++) {
+        i = kept[j];
+        var lit = clamp((p - 0.96) / 0.3);
+        m = ease(clamp((p - 1.5 - r1[i] * 0.14) / 0.3));
+        x = gx[i] + (tx[i] - gx[i]) * m; y = gy[i] + (ty[i] - gy[i]) * m;
+        a = clamp((enter * 1.5 - (gy[i] / H) * 0.9 - r2[i] * 0.3) / 0.12) * (0.5 + lit * 0.5);
+        r = base + lit * (1.6 - base * 0.3);
+        ctx.fillStyle = lit > 0.5 ? '#fff' : '#7fa8ff';
+        if (kind[i] === 1) {
+          a *= (1 - 0.55 * m) * (1 - clamp((p - 6 - r1[i] * 0.2) / 0.2));
+          r *= 1 - 0.25 * m;
+        } else {
+          var cutAt = +names[row[i]].getAttribute('data-cut');
+          r += m * (W >= 900 ? 3 : 2);
+          if (cutAt) {
+            c = clamp((p - cutAt - 0.1) / 0.2);
+            a *= 1 - 0.8 * c; r *= 1 - 0.45 * c;
+          } else {
+            var sent = ease(clamp((p - 6) / 0.3)), won = ease(clamp((p - 7) / 0.3));
+            if (sent > 0) {
+              ctx.globalAlpha = 0.9 * sent * (1 - won);
+              ctx.strokeStyle = '#08f'; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.arc(x, y, r + 3 + 5 * sent, 0, 6.2832); ctx.stroke();
+            }
+            if (won > 0) ctx.fillStyle = '#1fd05f';
+          }
+        }
+        if (a <= 0.01) continue;
+        ctx.globalAlpha = a;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function beat(i, p) {
+      if (i !== at) {
+        var was = at;
+        at = i;
+        Array.prototype.forEach.call(beats, function (b, k) { b.className = k === i ? 'now' : k < i ? 'past' : ''; });
+        Array.prototype.forEach.call(ticks, function (b, k) { b.className = k <= i ? 'on' : ''; });
+        night.classList.toggle('done', i >= BEATS - 2);
+        night.classList.toggle('won', i === BEATS - 1);
+        var n = beats[i].querySelector('[data-count]');
+        if (n) roll(n, was < 0 ? 0 : i === 0 ? 89 : i === 1 ? 3314 : 89, 900);
+      }
+      night.classList.toggle('named', p >= 1.62);
       Array.prototype.forEach.call(names, function (n) {
         var c = +n.getAttribute('data-cut');
-        n.classList.toggle('cut', !!c && i >= c);
-        n.classList.toggle('fresh', !!c && i === c);
+        if (c) n.classList.toggle('cut', p >= c + 0.12);
       });
-      night.classList.toggle('on', i > 0);
-      night.classList.toggle('done', i >= beats.length - 2);
-      night.classList.toggle('won', i === beats.length - 1);
-      var n = beats[i].querySelector('[data-count]');
-      if (n) roll(n, was < 0 ? 0 : i === 0 ? 89 : i === 1 ? 3314 : 89, 900);
+    }
+
+    function frame() {
+      raf = 0;
+      cur += (goal - cur) * 0.2; inCur += (inGoal - inCur) * 0.12;
+      if (Math.abs(goal - cur) < 0.002) cur = goal;
+      if (Math.abs(inGoal - inCur) < 0.002) inCur = inGoal;
+      beat(Math.min(BEATS - 1, Math.floor(cur)), cur);
+      paint(cur, inCur);
+      if (cur !== goal || inCur !== inGoal) raf = requestAnimationFrame(frame);
     }
     function draw() {
       queued = false;
-      var doc = document.documentElement, y = window.pageYOffset;
-      bar.style.transform = 'scaleX(' + Math.min(1, y / Math.max(1, doc.scrollHeight - window.innerHeight)) + ')';
-      if (!night) return;
-      var r = night.getBoundingClientRect(), room = r.height - window.innerHeight;
-      if (r.top > window.innerHeight * 0.6 && at < 0) return;
-      beat(Math.max(0, Math.min(beats.length - 1, Math.floor(-r.top / room * beats.length))));
+      var doc = document.documentElement, y = window.pageYOffset, vh = window.innerHeight;
+      bar.style.transform = 'scaleX(' + Math.min(1, y / Math.max(1, doc.scrollHeight - vh)) + ')';
+      if (!pinned) return;
+      var r = night.getBoundingClientRect();
+      if (r.top > vh || r.bottom < 0) return;
+      goal = clamp(-r.top / (r.height - vh)) * (BEATS - 0.001);
+      inGoal = clamp(1 - r.top / vh);
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
+    function resize() {
+      if (pinned && window.innerWidth !== lastW) { // phones fire resize when the address bar hides: only a new width counts
+        lastW = window.innerWidth;
+        layout(); paint(cur, inCur);
+      }
+      draw();
     }
     if (calm()) return;
+    if (pinned) { setUp(); relayout = function () { lastW = 0; resize(); }; }
     var ask = function () { if (!queued) { queued = true; requestAnimationFrame(draw); } };
     window.addEventListener('scroll', ask, { passive: true });
-    window.addEventListener('resize', ask);
-    draw();
+    window.addEventListener('resize', resize);
+    if (pinned && document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+    resize();
     /* phones: one tap moves one beat on, and the last tap leaves the scene. Quick taps count from where the last one is heading */
     var next = $('nightNext'), aim = 0, tapped = 0;
-    if (next) next.addEventListener('click', function () {
+    if (next && pinned) next.addEventListener('click', function () {
       var now = Date.now();
       aim = (now - tapped < 900 ? aim : Math.max(at, 0)) + 1;
       tapped = now;
-      var top = night.getBoundingClientRect().top + window.pageYOffset, room = night.offsetHeight - window.innerHeight;
-      window.scrollTo({ top: aim < beats.length ? top + (aim + 0.5) / beats.length * room : top + night.offsetHeight - 64, behavior: 'smooth' });
+      var y = night.getBoundingClientRect().top + window.pageYOffset, room = night.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: aim < BEATS ? y + (aim + 0.75) / BEATS * room : y + night.offsetHeight - 64, behavior: 'smooth' });
     });
   }
 

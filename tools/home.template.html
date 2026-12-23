@@ -1,29 +1,41 @@
 <section class="hero" id="intro">
-  <div class="wrap">
+  <div class="grid" aria-hidden="true"></div>
+  <svg class="court" viewBox="-4 -4 508 478" aria-hidden="true">
+    <path pathLength="1" d="M0 0H500V470H0Z"/>
+    <path pathLength="1" d="M170 0V190H330V0"/>
+    <path pathLength="1" d="M190 190a60 60 0 0 0 120 0a60 60 0 0 0-120 0"/>
+    <path pathLength="1" d="M30 0V140A237 237 0 0 0 470 140V0"/>
+    <path pathLength="1" d="M220 40H280M250 40v4m-8 8a8 8 0 0 0 16 0a8 8 0 0 0-16 0"/>
+    <path pathLength="1" d="M190 470a60 60 0 0 1 120 0"/>
+  </svg>
+  <div class="wrap hero-in">
     <h1 id="heroTitle" data-i18n="hero.title"></h1>
+    <div id="months">
+      <ol class="months" data-i18n-attr="aria-label:months.aria">
+{{MONTHS}}
+      </ol>
+    </div>
     <div class="hero-row">
       <p class="lead" data-i18n="hero.lead"></p>
       <div class="cta-row">
-        <a class="btn btn-lg" href="#plans" data-i18n="cta.plans"></a>
+        <a class="btn btn-lg" href="#plans"><span data-i18n="cta.plans"></span><i class="arr"></i></a>
         <a class="btn btn-lg line" rel="noopener noreferrer" target="_blank" href="#" data-tg data-i18n="cta.free"></a>
       </div>
     </div>
-  </div>
-  <div id="months">
-    <ol class="months" data-i18n-attr="aria-label:months.aria">
-{{MONTHS}}
-    </ol>
-    <p class="wrap months-note" data-i18n="months.note"></p>
+    <p class="months-note" id="monthsNote" data-i18n="months.note"></p>
   </div>
 </section>
 
 <section class="night" id="night">
-  <div class="scene wrap">
+  <div class="scene">
+    <canvas id="dots" aria-hidden="true"></canvas>
+    <div class="scene-in wrap">
+    <div class="night-col">
     <div class="night-head">
       <h2 data-i18n="night.title"></h2>
       <p data-i18n="night.lead"></p>
     </div>
-    <div class="night-body">
+      <div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <ol class="beats">
         <li><strong data-count="3314"></strong><p data-i18n="night.s0"></p></li>
         <li><strong data-count="89"></strong><p data-i18n="night.s1"></p></li>
@@ -34,7 +46,9 @@
         <li><strong data-count="2"></strong><p data-i18n="night.s6"></p></li>
         <li><h3 data-i18n="night.h7"></h3><p data-i18n="night.s7"></p><svg class="check" viewBox="0 0 120 92" aria-hidden="true"><path d="M10 48 44 80 110 12"/></svg></li>
       </ol>
-      <button class="next" id="nightNext" type="button" data-i18n="night.next"></button>
+      <button class="next" id="nightNext" type="button"><span data-i18n="night.next"></span><i class="arr"></i></button>
+    </div>
+    <div class="dotfield" id="field">
       <ul class="names">
         <li data-cut="2"><b>Towns</b><span data-i18n="line.knicks"></span></li>
         <li data-cut="4"><b>Harper</b><span data-i18n="line.harper"></span></li>
@@ -50,9 +64,16 @@
         <li data-cut="3"><b>Black</b><span data-i18n="line.magic"></span></li>
       </ul>
     </div>
+    </div>
   </div>
 </section>
-<p class="night-after wrap" data-i18n="night.after"></p>
+<div class="night-after wrap">
+  <p data-i18n="night.after"></p>
+  <div class="cta-row">
+    <a class="btn btn-lg line" rel="noopener noreferrer" target="_blank" href="#" data-tg data-i18n="cta.free"></a>
+    <a class="btn btn-lg" href="#plans"><span data-i18n="cta.plans"></span><i class="arr"></i></a>
+  </div>
+</div>
 
 <section class="band paper" id="free">
   <div class="wrap split">
@@ -86,9 +107,9 @@
 <section class="sports" id="sports">
   <h2 class="wrap wipe" data-i18n="sports.title"></h2>
   <div>
-    <a class="sport" href="#" data-go="nba"><span class="wrap"><b data-i18n="sports.nba"></b><span data-i18n="sports.nbaSub"></span></span></a>
-    <a class="sport" href="#" data-go="europe"><span class="wrap"><b data-i18n="sports.europe"></b><span data-i18n="sports.europeSub"></span></span></a>
-    <a class="sport" href="#" data-go="football"><span class="wrap"><b data-i18n="sports.football"></b><span data-i18n="sports.footballSub"></span></span></a>
+    <a class="sport" href="#" data-go="nba"><svg class="lines" viewBox="-4 -4 508 300" aria-hidden="true"><path pathLength="1" d="M0 0H500M170 0V190H330V0M190 190a60 60 0 0 0 120 0a60 60 0 0 0-120 0M30 0V140A237 237 0 0 0 470 140V0M220 40H280M242 52a8 8 0 0 0 16 0a8 8 0 0 0-16 0"/></svg><span class="wrap"><b data-i18n="sports.nba"></b><span data-i18n="sports.nbaSub"></span></span></a>
+    <a class="sport" href="#" data-go="europe"><svg class="lines" viewBox="-4 -4 508 300" aria-hidden="true"><path pathLength="1" d="M0 0H500M176 0V180H324V0M190 180a60 60 0 0 0 120 0M40 0V90A210 210 0 0 0 460 90V0M220 38H280M242 50a8 8 0 0 0 16 0a8 8 0 0 0-16 0M176 60h-10M176 100h-10M176 140h-10M324 60h10M324 100h10M324 140h10"/></svg><span class="wrap"><b data-i18n="sports.europe"></b><span data-i18n="sports.europeSub"></span></span></a>
+    <a class="sport" href="#" data-go="football"><svg class="lines" viewBox="-4 -4 508 300" aria-hidden="true"><path pathLength="1" d="M0 0H500M90 0V160H410V0M180 0V55H320V0M180 160a80 80 0 0 0 140 0M246 110a4 4 0 0 0 8 0a4 4 0 0 0-8 0M0 290H500M190 290a60 60 0 0 1 120 0"/></svg><span class="wrap"><b data-i18n="sports.football"></b><span data-i18n="sports.footballSub"></span></span></a>
   </div>
 </section>
 
@@ -99,6 +120,8 @@
       <p class="muted" data-i18n="stake.lead"></p>
       <label class="unit-lbl" for="bankRange"><span data-i18n="stake.bank"></span> <output id="bankOut" for="bankRange"></output></label>
       <input type="range" id="bankRange" min="100" max="5000" step="100" value="1000">
+      <div class="bank" id="bank" aria-hidden="true"></div>
+      <p class="muted bank-note" data-i18n="stake.grid"></p>
     </div>
     <div>
       <dl class="stake-rows" id="stakeRows"></dl>

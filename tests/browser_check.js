@@ -54,7 +54,7 @@ const digits = (s) => s.replace(/\D/g, '');
     if (lang === 'en') ok(!GREEK.test(all), tag + 'no Greek');
     ok(!/\bROI\b|W-L|[+−-]\d+[.,]\d+u\b/.test(all), tag + 'no results');
     ok(await pg.locator('[data-i18n]:empty').count() === 0, tag + 'no empty texts');
-    ok(all.includes(I[lang]['footer.disclaimer']) && await pg.locator('.age').isVisible() && all.includes('1114'), tag + '18+, disclaimer and helpline');
+    ok(all.includes(I[lang]['footer.disclaimer']) && await pg.locator('.top .age').isVisible() && (await pg.textContent('.top .age')) === '21+' && all.includes('1114'), tag + '21+, disclaimer and helpline');
     ok(await pg.locator('[data-tg]').evaluateAll((a, u) => a.length > 1 && a.every((x) => x.href === u), cfg.telegramUrl), tag + 'Telegram links');
     if (key === 'home') {
       ok(await pg.locator('[data-ex]').evaluateAll((a, u) => a.length === 2 && a.every((x) => x.href === u), cfg.exclusiveUrl), tag + 'both paid plans open the checkout');
@@ -144,7 +144,7 @@ const digits = (s) => s.replace(/\D/g, '');
   ({ ctx, pg } = await open('', { serviceWorkers: 'allow' }));
   await pg.evaluate(async () => { await navigator.serviceWorker.ready; });
   await pg.reload({ waitUntil: 'networkidle' });
-  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v15', 'only the current cache is kept');
+  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v16', 'only the current cache is kept');
   await ctx.setOffline(true);
   errors.push = () => 0; // going offline on purpose: singles.json fails
   await pg.reload({ waitUntil: 'domcontentloaded' });

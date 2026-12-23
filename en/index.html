@@ -9,7 +9,7 @@
 <script src="../moved.js"></script>
 <title>SVA CONSULT – NBA, European basketball and football picks</title>
 <meta id="m-desc" name="description" content="NBA, European basketball and football picks on Telegram before the game, with odds, bookmaker and stake.">
-<meta name="theme-color" content="#0055d6">
+<meta name="theme-color" content="#00020c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://svaconsult.github.io/en/">
 <link rel="alternate" hreflang="el" href="https://svaconsult.github.io/">
@@ -54,6 +54,7 @@
       <a href="../en/#plans" data-go="home#plans" data-i18n="nav.plans">Plans</a>
       <a href="../en/#faq" data-go="home#faq" data-i18n="nav.faq">FAQ</a>
     </nav>
+    <span class="age" data-i18n="age.badge" data-i18n-attr="title:age.title">21+</span>
     <div class="lang" role="group" data-i18n-attr="aria-label:lang.aria">
       <button type="button" id="langEl" data-lang="el" data-i18n="lang.el">EL</button>
       <button type="button" id="langEn" data-lang="en" data-i18n="lang.en">EN</button>
@@ -66,36 +67,48 @@
 <main id="main">
 <noscript><p class="empty">Η σελίδα χρειάζεται JavaScript. / This page needs JavaScript.</p></noscript>
 <section class="hero" id="intro">
-  <div class="wrap">
+  <div class="grid" aria-hidden="true"></div>
+  <svg class="court" viewBox="-4 -4 508 478" aria-hidden="true">
+    <path pathLength="1" d="M0 0H500V470H0Z"/>
+    <path pathLength="1" d="M170 0V190H330V0"/>
+    <path pathLength="1" d="M190 190a60 60 0 0 0 120 0a60 60 0 0 0-120 0"/>
+    <path pathLength="1" d="M30 0V140A237 237 0 0 0 470 140V0"/>
+    <path pathLength="1" d="M220 40H280M250 40v4m-8 8a8 8 0 0 0 16 0a8 8 0 0 0-16 0"/>
+    <path pathLength="1" d="M190 470a60 60 0 0 1 120 0"/>
+  </svg>
+  <div class="wrap hero-in">
     <h1 id="heroTitle" data-i18n="hero.title">5 out of 5 months in profit</h1>
-    <div class="hero-row">
-      <p class="lead" data-i18n="hero.lead">NBA, European basketball and football. The picks reach you on Telegram before the game.</p>
-      <div class="cta-row">
-        <a class="btn btn-lg" href="#plans" data-i18n="cta.plans">See the plans</a>
-        <a class="btn btn-lg line" rel="noopener noreferrer" target="_blank" href="#" data-tg data-i18n="cta.free">Join the free channel</a>
-      </div>
-    </div>
-  </div>
-  <div id="months">
-    <ol class="months" data-i18n-attr="aria-label:months.aria">
+    <div id="months">
+      <ol class="months" data-i18n-attr="aria-label:months.aria">
       <li><span data-i18n="month.7">Jul</span><i aria-hidden="true"></i></li>
       <li><span data-i18n="month.8">Aug</span><i aria-hidden="true"></i></li>
       <li><span data-i18n="month.9">Sep</span><i aria-hidden="true"></i></li>
       <li><span data-i18n="month.10">Oct</span><i aria-hidden="true"></i></li>
       <li><span data-i18n="month.11">Nov</span><i aria-hidden="true"></i></li>
       <li class="open"><span data-i18n="month.12">Dec</span><em data-i18n="months.open">still open</em></li>
-    </ol>
-    <p class="wrap months-note" data-i18n="months.note">Every full month from July to November 2026 closed in profit, at the odds and stakes we sent. Of course some picks lost along the way, but every full month ended up.</p>
+      </ol>
+    </div>
+    <div class="hero-row">
+      <p class="lead" data-i18n="hero.lead">NBA, European basketball and football. The picks reach you on Telegram before the game.</p>
+      <div class="cta-row">
+        <a class="btn btn-lg" href="#plans"><span data-i18n="cta.plans">See the plans</span><i class="arr"></i></a>
+        <a class="btn btn-lg line" rel="noopener noreferrer" target="_blank" href="#" data-tg data-i18n="cta.free">Join the free channel</a>
+      </div>
+    </div>
+    <p class="months-note" id="monthsNote" data-i18n="months.note">Every full month from July to November 2026 closed in profit, at the odds and stakes we sent. Of course some picks lost along the way, but every full month ended up.</p>
   </div>
 </section>
 
 <section class="night" id="night">
-  <div class="scene wrap">
+  <div class="scene">
+    <canvas id="dots" aria-hidden="true"></canvas>
+    <div class="scene-in wrap">
+    <div class="night-col">
     <div class="night-head">
       <h2 data-i18n="night.title">One night's work</h2>
       <p data-i18n="night.lead">NBA, Monday 21 December 2026. This is what happened before the first message went out.</p>
     </div>
-    <div class="night-body">
+      <div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <ol class="beats">
         <li><strong data-count="3314">3,314</strong><p data-i18n="night.s0">prices compared, player by player, across 10 games.</p></li>
         <li><strong data-count="89">89</strong><p data-i18n="night.s1">got past the numbers. Then we took the names one by one. Here are twelve.</p></li>
@@ -106,7 +119,9 @@
         <li><strong data-count="2">2</strong><p data-i18n="night.s6">were sent. We read their price once more just before hitting send.</p></li>
         <li><h3 data-i18n="night.h7">Both won</h3><p data-i18n="night.s7">That night Ball took 2 free throws and Nembhard stopped at 23.</p><svg class="check" viewBox="0 0 120 92" aria-hidden="true"><path d="M10 48 44 80 110 12"/></svg></li>
       </ol>
-      <button class="next" id="nightNext" type="button" data-i18n="night.next">Next</button>
+      <button class="next" id="nightNext" type="button"><span data-i18n="night.next">Next</span><i class="arr"></i></button>
+    </div>
+    <div class="dotfield" id="field">
       <ul class="names">
         <li data-cut="2"><b>Towns</b><span data-i18n="line.knicks">under, Knicks</span></li>
         <li data-cut="4"><b>Harper</b><span data-i18n="line.harper">under 34.5 pts+reb+ast</span></li>
@@ -122,9 +137,16 @@
         <li data-cut="3"><b>Black</b><span data-i18n="line.magic">under, Magic</span></li>
       </ul>
     </div>
+    </div>
   </div>
 </section>
-<p class="night-after wrap" data-i18n="night.after">It happens every day, weekends included. Some nights nothing is left, and then we send nothing.</p>
+<div class="night-after wrap">
+  <p data-i18n="night.after">It happens every day, weekends included. Some nights nothing is left, and then we send nothing.</p>
+  <div class="cta-row">
+    <a class="btn btn-lg line" rel="noopener noreferrer" target="_blank" href="#" data-tg data-i18n="cta.free">Join the free channel</a>
+    <a class="btn btn-lg" href="#plans"><span data-i18n="cta.plans">See the plans</span><i class="arr"></i></a>
+  </div>
+</div>
 
 <section class="band paper" id="free">
   <div class="wrap split">
@@ -158,9 +180,9 @@
 <section class="sports" id="sports">
   <h2 class="wrap wipe" data-i18n="sports.title">What we bet on, every day</h2>
   <div>
-    <a class="sport" href="../en/nba/" data-go="nba"><span class="wrap"><b data-i18n="sports.nba">NBA</b><span data-i18n="sports.nbaSub">Players and teams, in every game of the night.</span></span></a>
-    <a class="sport" href="../en/european-basketball/" data-go="europe"><span class="wrap"><b data-i18n="sports.europe">European basketball</b><span data-i18n="sports.europeSub">EuroLeague, EuroCup, Greek Basket League, ACB, Lega A and Turkey.</span></span></a>
-    <a class="sport" href="../en/football/" data-go="football"><span class="wrap"><b data-i18n="sports.football">Football</b><span data-i18n="sports.footballSub">The five big leagues, the Greek Super League, MLS and the UEFA competitions.</span></span></a>
+    <a class="sport" href="../en/nba/" data-go="nba"><svg class="lines" viewBox="-4 -4 508 300" aria-hidden="true"><path pathLength="1" d="M0 0H500M170 0V190H330V0M190 190a60 60 0 0 0 120 0a60 60 0 0 0-120 0M30 0V140A237 237 0 0 0 470 140V0M220 40H280M242 52a8 8 0 0 0 16 0a8 8 0 0 0-16 0"/></svg><span class="wrap"><b data-i18n="sports.nba">NBA</b><span data-i18n="sports.nbaSub">Players and teams, in every game of the night.</span></span></a>
+    <a class="sport" href="../en/european-basketball/" data-go="europe"><svg class="lines" viewBox="-4 -4 508 300" aria-hidden="true"><path pathLength="1" d="M0 0H500M176 0V180H324V0M190 180a60 60 0 0 0 120 0M40 0V90A210 210 0 0 0 460 90V0M220 38H280M242 50a8 8 0 0 0 16 0a8 8 0 0 0-16 0M176 60h-10M176 100h-10M176 140h-10M324 60h10M324 100h10M324 140h10"/></svg><span class="wrap"><b data-i18n="sports.europe">European basketball</b><span data-i18n="sports.europeSub">EuroLeague, EuroCup, Greek Basket League, ACB, Lega A and Turkey.</span></span></a>
+    <a class="sport" href="../en/football/" data-go="football"><svg class="lines" viewBox="-4 -4 508 300" aria-hidden="true"><path pathLength="1" d="M0 0H500M90 0V160H410V0M180 0V55H320V0M180 160a80 80 0 0 0 140 0M246 110a4 4 0 0 0 8 0a4 4 0 0 0-8 0M0 290H500M190 290a60 60 0 0 1 120 0"/></svg><span class="wrap"><b data-i18n="sports.football">Football</b><span data-i18n="sports.footballSub">The five big leagues, the Greek Super League, MLS and the UEFA competitions.</span></span></a>
   </div>
 </section>
 
@@ -171,6 +193,8 @@
       <p class="muted" data-i18n="stake.lead">Next to each pick we write a percentage. It is the part of your bankroll that goes on it, meaning the money you have set aside for betting.</p>
       <label class="unit-lbl" for="bankRange"><span data-i18n="stake.bank">Your bankroll</span> <output id="bankOut" for="bankRange"></output></label>
       <input type="range" id="bankRange" min="100" max="5000" step="100" value="1000">
+      <div class="bank" id="bank" aria-hidden="true"></div>
+      <p class="muted bank-note" data-i18n="stake.grid">Each square is 1% of your bankroll. The three blue ones show how much a 0.5%, 0.8% and 1% stake takes.</p>
     </div>
     <div>
       <dl class="stake-rows" id="stakeRows"></dl>
@@ -245,14 +269,17 @@
 </section>
 </main>
 
-<a class="join-bar btn" id="joinBar" href="../en/#plans" data-go="home#plans" data-i18n="cta.plans">See the plans</a>
+<div class="join-bar" id="joinBar">
+  <a class="btn line" rel="noopener noreferrer" target="_blank" href="#" data-tg data-i18n="cta.freeShort">Free channel</a>
+  <a class="btn" href="../en/#plans" data-go="home#plans" data-i18n="cta.plansShort">Join</a>
+</div>
 
 <footer id="foot">
   <div class="wrap">
     <section id="rg" class="rg">
       <h2 data-i18n="rg.title">Responsible gambling</h2>
-      <p data-i18n="rg.text">Betting carries a risk of losing money and is not a way to make a living. Only play what you can afford to lose, and only if you are 18+. If you feel you are losing control, ask for help.</p>
-      <p><strong data-i18n="rg.minors">Not for minors. 18+ only.</strong></p>
+      <p data-i18n="rg.text">Betting carries a risk of losing money and is not a way to make a living. Only play what you can afford to lose, and only if you are 21+. If you feel you are losing control, ask for help.</p>
+      <p><strong data-i18n="rg.minors">Not for anyone under 21. 21+ only.</strong></p>
       <div id="rgHelp" hidden>
         <p id="rgSupport" hidden><span data-i18n="rg.support">Support organisation</span>: <a id="rgSupportLink" rel="noopener noreferrer" target="_blank" href="#"></a></p>
         <p id="rgHelpline" hidden><span data-i18n="rg.helpline">Helpline</span>: <strong id="rgHelplineText"></strong></p>
@@ -267,7 +294,7 @@
         <a rel="noopener noreferrer" target="_blank" href="#" data-tg data-i18n="foot.telegram">Telegram channel</a>
         <a rel="noopener noreferrer" target="_blank" href="#" data-contact data-i18n="foot.contact">Contact</a>
       </p>
-      <p class="foot-legal"><span class="age" data-i18n="age.badge" data-i18n-attr="title:age.title">18+</span> <span data-i18n="footer.disclaimer">Past results do not guarantee future ones. 18+ only. Gamble responsibly.</span></p>
+      <p class="foot-legal"><span class="age" data-i18n="age.badge" data-i18n-attr="title:age.title">21+</span> <span data-i18n="footer.disclaimer">Past results do not guarantee future ones. 21+ only. Gamble responsibly.</span></p>
       <p id="privacyNote" data-i18n="footer.noTrack">No cookies, no trackers.</p>
     </div>
   </div>

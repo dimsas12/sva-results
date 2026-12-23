@@ -33,11 +33,11 @@ FAQ · EL/EN switch · responsible play wording.
 ## Process
 
 1. Audit the current site. Done, 23 Dec 2026 (summary below).
-2. Two design directions for the hero and the night section, as working previews. Done, 23 Dec 2026: `preview/a`, `preview/b`.
-3. Owner picks one. **Waiting.**
-4. Build the full site in that direction on this branch.
-5. Test phone and desktop widths, both languages, every link and button, performance.
-6. Owner approves, then merge to `main` and publish.
+2. Two design directions for the hero and the night section. Done, 23 Dec 2026 (commit 'Redesign: PROJECT.md and two design previews').
+3. Owner picked **A, "Night shift"**, 23 Dec 2026.
+4. Full site built in that direction on this branch. Done, 23 Dec 2026.
+5. Tested: phone, tablet and desktop widths, both languages, links and buttons, reduced motion, performance (results below).
+6. **Waiting:** owner approves, then merge to `main` and publish.
 
 ## Audit of the current site (23 Dec 2026)
 
@@ -53,40 +53,49 @@ Weak:
 - The free channel button appears in the hero and the free pick section only; the phone join bar points to the plans alone.
 - Age notice says 18+ and sits only in the footer.
 
-## The two directions
+## What was built (direction A)
 
-Both use the site's own `i18n.js` and `config.js`, so wording and links are the live ones. New lines (age notice, preview note)
-are in `preview/shared.js`.
-
-- **A, "Night shift"** (`preview/a`): dark hero with a dot grid, a court drawing itself and month slabs rising.
-  The night is one pinned canvas of 3,314 dots, one per price compared. The scroll position drives every dot: all but 89 fall,
-  twelve fly to a name each, the cuts strike names out, two are left and turn green. Next button kept on phones.
-- **B, "The cut"** (`preview/b`): blue hero with a chart of the record that draws itself (shape only: no axis, no figures).
-  The night is told chapter by chapter in the normal page flow, nothing pinned. A bar under the header counts what is left
-  (3,314, 89, 12, 9, 6, 3, 2) and the two picks end as tickets that get a "won" band.
+- Header: dark, with the 21+ badge next to the language switch.
+- Hero: dot grid with a slow reading line, a court that draws itself, the headline rising word by word, month slabs growing in.
+- The night: one pinned canvas of 3,314 dots, one per price compared. The scroll position drives every dot: all but 89 fall,
+  twelve fly to a name each, the cuts strike names out, two are left and turn green. Next button on phones. A meter shows the step.
+- After the night: both buttons (free channel, plans).
+- Free pick: the slip tilts in and the WON band wipes across (as before), on a slanted white band.
+- Sports: a line drawing per sport (NBA court, European court, pitch) that draws itself; the row fills blue on hover or tap.
+- Stake: the slider fills, the euro amounts follow with a bar each, and 100 squares show the bankroll with the three stakes filled in.
+- Plans, single pick, FAQ: same content and links, cards rise in, hover lift, dotted blue field.
+- Phone bar at the bottom now has two buttons: free channel and plans.
+- Sport pages share the new header, hero and styles.
 
 ## Decisions
 
-- No animation library. Canvas, SVG and CSS only, so the page stays light (each preview adds under 25 KB before compression).
-- Motion sits on top of a finished still page (`.motion` / `.js` class added by the script only when it can run).
+- No animation library. Canvas, SVG and CSS only. The whole home page is about 180 KB with fonts and icons before compression.
+- Motion sits on top of a finished still page: `style.css` up to the motion block is the still page; `app.js` adds `.ready`
+  (page), `.live` (night) and `.in` (on screen). If the script fails, or with reduced motion, the still page shows.
 - Dots, not invented odds: each dot stands for one real price compared; no made-up numbers are drawn.
-- Age notice is 21+ in the header and next to the helpline.
-- Previews carry `noindex` and live under `preview/`, on this branch only.
+- No results chart: the full record stays off the site (owner's decision of 23 Dec 2026).
+- Age notice is 21+ (header badge, footer, responsible gambling text).
+- Inline styles are not allowed by the page's Content-Security-Policy: set CSS variables from `app.js`, never in the HTML.
+- The class `.field` is the blue band. Do not reuse it for anything else.
+
+## Test results (23 Dec 2026)
+
+- `node tests/check_i18n.js`: OK. `node tests/browser_check.js`: ALL OK (every page, EL and EN, 360 / 768 / 1280 wide).
+- Phone profile with a 4x slower processor: no layout shift (CLS 0), the night scene holds 60 frames a second (95% of frames within 33 ms).
+- Chromium only. Not yet checked on a real iPhone (Safari) or Android phone.
 
 ## Open items
 
-- Owner: choose A or B (or parts of each).
-- Owner: results chart. B's hero chart shows the shape of the record at each month end. Confirm that this much is fine to show,
-  since the full record was taken off the site.
-- Owner: 21+ wording replaces 18+ everywhere, and whether the helpline line also goes in the header menu.
-- After the choice: free pick, sports, stake slider, plans, single pick, FAQ, sport pages, 404, share images, tests.
+- Owner: approve, or ask for changes.
+- Check on a real iPhone before publishing (sticky scene, address bar, dot sharpness).
+- Share images (`og.png`, `og-en.png`) still show the old blue design: `node tools/og_image.js` after approval.
 - Months claim: recheck at the start of each month (see README).
 
 ## Preview
 
 ```
 python3 -m http.server 8801        # from the repository root
-# http://localhost:8801/preview/a/   and   /preview/b/     (?lang=el or ?lang=en)
+# http://localhost:8801/   and   http://localhost:8801/en/
 ```
 
 Nothing on this branch is published. GitHub Pages serves `main` only.

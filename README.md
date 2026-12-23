@@ -26,7 +26,9 @@ This repository is the source. The repository `svaconsult/svaconsult.github.io` 
 
 ## Motion
 
-The still page is the base; everything that moves sits in the `prefers-reduced-motion: no-preference` block at the end of `style.css`, driven by the "motion" part of `app.js`.
+The still page is the base: everything in `style.css` above the motion block. The motion block only applies when the visitor has not asked
+for less motion and `app.js` has started (it adds `.ready` to the page, `.live` to the night scene and `.in` to what comes on screen).
+The night scene is a canvas of 3,314 dots drawn from the scroll position (`watchScroll` in `app.js`). See `PROJECT.md` for the redesign notes.
 
 ## Plans
 
