@@ -274,6 +274,15 @@
     window.addEventListener('scroll', ask, { passive: true });
     window.addEventListener('resize', ask);
     draw();
+    /* phones: one tap moves one beat on, and the last tap leaves the scene. Quick taps count from where the last one is heading */
+    var next = $('nightNext'), aim = 0, tapped = 0;
+    if (next) next.addEventListener('click', function () {
+      var now = Date.now();
+      aim = (now - tapped < 900 ? aim : Math.max(at, 0)) + 1;
+      tapped = now;
+      var top = night.getBoundingClientRect().top + window.pageYOffset, room = night.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: aim < beats.length ? top + (aim + 0.5) / beats.length * room : top + night.offsetHeight - 64, behavior: 'smooth' });
+    });
   }
 
   /* ---------- optional features ---------- */

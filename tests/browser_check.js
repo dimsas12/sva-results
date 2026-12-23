@@ -64,6 +64,24 @@ const digits = (s) => s.replace(/\D/g, '');
       ok(await pg.locator('.single.locked button:disabled').count() === 1 && await pg.locator('.single a, .single .wait').count() === 0, tag + 'locked single pick, no countdown');
       ok(await pg.locator('.months li:not(.open)').count() === cfg.record.positive.length && await pg.locator('.months .open').count() === 1, tag + 'one slab per positive month, plus the open one');
       const beat = async (f) => { await pg.evaluate((q) => { const n = document.getElementById('night'); window.scrollTo({ top: n.offsetTop + q * (n.offsetHeight - innerHeight), behavior: 'instant' }); }, f); await pg.waitForTimeout(1500); };
+      ok(await pg.locator('#nightNext').isVisible() === (width < 900), tag + 'the next button is there on small screens only');
+      if (width < 900) {
+        await beat(0.05);
+        const seen = [];
+        for (let k = 0; k < 8; k++) {
+          seen.push(await pg.evaluate(() => {
+            const b = document.getElementById('nightNext').getBoundingClientRect(), hit = [];
+            document.querySelectorAll('.beats .now > *, .names b, .names span, .names em').forEach((e) => {
+              const r = document.createRange(); r.selectNodeContents(e);
+              for (const q of e.tagName === 'svg' ? [e.getBoundingClientRect()] : r.getClientRects()) if (q.width && q.right > b.left && q.left < b.right && q.bottom > b.top + 1 && q.top < b.bottom - 1) hit.push(e.textContent.slice(0, 20));
+            });
+            return [...document.querySelectorAll('.beats li')].findIndex((x) => x.className === 'now') + (hit.length ? ' covers ' + hit : '');
+          }));
+          await pg.click('#nightNext'); await pg.waitForTimeout(1300);
+        }
+        ok(seen.join() === '0,1,2,3,4,5,6,7', tag + 'each tap moves one beat and covers no text: ' + seen);
+        ok(await pg.evaluate(() => document.getElementById('night').getBoundingClientRect().bottom < innerHeight / 2), tag + 'the last tap leaves the scene');
+      }
       await beat(0.05);
       ok(digits(await pg.textContent('.beats .now strong')) === '3314' && await pg.locator('.names .cut').count() === 0, tag + 'the night starts with every name');
       await beat(0.81);
@@ -126,7 +144,7 @@ const digits = (s) => s.replace(/\D/g, '');
   ({ ctx, pg } = await open('', { serviceWorkers: 'allow' }));
   await pg.evaluate(async () => { await navigator.serviceWorker.ready; });
   await pg.reload({ waitUntil: 'networkidle' });
-  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v14', 'only the current cache is kept');
+  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v15', 'only the current cache is kept');
   await ctx.setOffline(true);
   errors.push = () => 0; // going offline on purpose: singles.json fails
   await pg.reload({ waitUntil: 'domcontentloaded' });
