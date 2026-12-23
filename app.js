@@ -240,7 +240,7 @@
     Array.prototype.forEach.call(all, function (n) { io.observe(n); });
   }
 
-  /* the pinned night: each beat of the scroll cuts more names, until two are left */
+  /* the pinned night: each beat of the scroll cuts more names, until two are left, then says how they ended */
   function watchScroll() {
     var night = $('night'), beats = night ? night.querySelectorAll('.beats li') : [], names = night ? night.querySelectorAll('.names li') : [];
     var bar = $('progress'), at = -1, queued = false;
@@ -255,7 +255,8 @@
         n.classList.toggle('fresh', !!c && i === c);
       });
       night.classList.toggle('on', i > 0);
-      night.classList.toggle('done', i === beats.length - 1);
+      night.classList.toggle('done', i >= beats.length - 2);
+      night.classList.toggle('won', i === beats.length - 1);
       var n = beats[i].querySelector('[data-count]');
       if (n) roll(n, was < 0 ? 0 : i === 0 ? 89 : i === 1 ? 3314 : 89, 900);
     }

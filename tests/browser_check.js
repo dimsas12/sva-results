@@ -66,9 +66,13 @@ const digits = (s) => s.replace(/\D/g, '');
       const beat = async (f) => { await pg.evaluate((q) => { const n = document.getElementById('night'); window.scrollTo({ top: n.offsetTop + q * (n.offsetHeight - innerHeight), behavior: 'instant' }); }, f); await pg.waitForTimeout(1500); };
       await beat(0.05);
       ok(digits(await pg.textContent('.beats .now strong')) === '3314' && await pg.locator('.names .cut').count() === 0, tag + 'the night starts with every name');
-      await beat(0.98);
+      await beat(0.81);
       ok(await pg.textContent('.beats .now strong') === '2' && await pg.locator('.names li:not(.cut)').count() === 2, tag + 'two names are left at the end');
       ok(await pg.evaluate(() => document.querySelector('.names li:last-child').getBoundingClientRect().bottom <= innerHeight), tag + 'every name fits on the screen');
+      await beat(0.98);
+      ok(await pg.locator('.night.won .beats .now h3').count() === 1 && await pg.locator('.names em:visible').count() === 2, tag + 'the last beat says how both picks ended');
+      ok(await pg.evaluate(() => [...document.querySelectorAll('.names .keep')].every((x) => x.getBoundingClientRect().right <= innerWidth)), tag + 'both results fit the width');
+      ok(await pg.locator('.slip-won strong').count() === 1, tag + 'the free pick shows its result');
       await pg.locator('#bankRange').fill('2000');
       ok((await pg.locator('#stakeRows dd').allTextContents()).map(digits).join() === '10,16,20', tag + 'stakes follow the bankroll');
     }
@@ -121,7 +125,7 @@ const digits = (s) => s.replace(/\D/g, '');
   ({ ctx, pg } = await open('', { serviceWorkers: 'allow' }));
   await pg.evaluate(async () => { await navigator.serviceWorker.ready; });
   await pg.reload({ waitUntil: 'networkidle' });
-  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v10', 'only the current cache is kept');
+  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v11', 'only the current cache is kept');
   await ctx.setOffline(true);
   errors.push = () => 0; // going offline on purpose: singles.json fails
   await pg.reload({ waitUntil: 'domcontentloaded' });

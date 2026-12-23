@@ -1,7 +1,7 @@
 /* Service worker: network-first with an offline fallback. singles.json is never served from
  * cache while online (fetched with no-store). A new CACHE name wipes what older versions stored. */
 'use strict';
-var CACHE = 'sva-site-v10';
+var CACHE = 'sva-site-v11';
 var SHELL = ['./', 'en/', 'nba/', 'european-basketball/', 'football/', 'en/nba/', 'en/european-basketball/', 'en/football/',
   'style.css', 'app.js', 'i18n.js', 'config.js',
   'logo.svg', 'lock.svg', 'fonts/Head-Latin.woff2', 'fonts/Head-Greek.woff2', 'fonts/Text-latin-400.woff2', 'fonts/Text-greek-400.woff2', 'fonts/Text-latin-700.woff2', 'fonts/Text-greek-700.woff2',
