@@ -1,0 +1,136 @@
+// Usage: node tests/browser_check.js        (needs playwright; dev only)
+// Env: BASE_URL (default: serve this folder locally).
+// End-to-end checks of every page, in both languages, on phone, tablet and desktop widths.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const I = require('../i18n.js');
+const cfg = require('../tools/gen_pages.js').loadConfig();
+
+const root = path.join(__dirname, '..');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.xml': 'application/xml' };
+let base = process.env.BASE_URL;
+let srv;
+if (!base) {
+  srv = http.createServer((q, r) => {
+    let f = path.join(root, decodeURIComponent(q.url.split('?')[0]));
+    if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+    fs.readFile(f, (e, b) => {
+      if (e) { r.writeHead(404); r.end(); }
+      else { r.writeHead(200, { 'content-type': types[path.extname(f)] || 'text/plain' }); r.end(b); }
+    });
+  }).listen(8124);
+  base = 'http://localhost:8124/';
+}
+const GREEK = /[Ͱ-Ͽἀ-῿]/;
+let bad = 0;
+const ok = (c, m) => { if (!c) { console.error('FAIL: ' + m); bad++; } else console.log('ok  : ' + m); };
+const digits = (s) => s.replace(/\D/g, '');
+
+(async () => {
+  const b = await chromium.launch();
+  const errors = [];
+  async function open(url, opts, singles) {
+    const ctx = await b.newContext(Object.assign({ viewport: { width: 360, height: 800 }, hasTouch: true, serviceWorkers: 'block' }, opts || {}));
+    const pg = await ctx.newPage();
+    pg.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') { if (!/Service Worker registration blocked/.test(m.text())) errors.push(url + ' console: ' + m.text()); } });
+    // Chrome skips the page-change animation when the next page's CSS is not in yet; the visitor sees a plain page change
+    pg.on('pageerror', (e) => { if (!/Transition was aborted/.test(e.message)) errors.push(url + ' pageerror: ' + e.message); });
+    pg.on('request', (r) => { if (/public\.json/.test(r.url())) errors.push(url + ' asks for the results data'); });
+    if (singles) await ctx.route('**/singles.json*', (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(singles) }));
+    await pg.goto(base + url, { waitUntil: 'networkidle' });
+    return { ctx, pg };
+  }
+  const text = (pg) => pg.evaluate(() => document.body.innerText + ' ' + Array.from(document.querySelectorAll('[aria-label],[title]'))
+    .map((n) => (n.getAttribute('aria-label') || '') + ' ' + (n.getAttribute('title') || '')).join(' '));
+
+  let ctx, pg;
+  for (const lang of ['el', 'en']) for (const [dir, key] of [['', 'home'], ['nba/', 'nba'], ['european-basketball/', 'europe'], ['football/', 'football']]) for (const width of [360, 768, 1280]) {
+    ({ ctx, pg } = await open((lang === 'en' ? 'en/' : '') + dir + '?lang=' + lang, { viewport: { width, height: 800 } }, []));
+    const tag = key + ' ' + lang + width + ': ';
+    ok(await pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, tag + 'no horizontal overflow');
+    ok(await pg.evaluate(() => document.documentElement.lang) === lang && await pg.title() === I[lang][`meta.${key}.title`], tag + 'language and title');
+    const all = await text(pg);
+    if (lang === 'en') ok(!GREEK.test(all), tag + 'no Greek');
+    ok(!/\bROI\b|W-L|[+−-]\d+[.,]\d+u\b/.test(all), tag + 'no results');
+    ok(await pg.locator('[data-i18n]:empty').count() === 0, tag + 'no empty texts');
+    ok(all.includes(I[lang]['footer.disclaimer']) && await pg.locator('.age').isVisible() && all.includes('1114'), tag + '18+, disclaimer and helpline');
+    ok(await pg.locator('[data-tg]').evaluateAll((a, u) => a.length > 1 && a.every((x) => x.href === u), cfg.telegramUrl), tag + 'Telegram links');
+    if (key === 'home') {
+      ok(await pg.locator('[data-ex]').evaluateAll((a, u) => a.length === 2 && a.every((x) => x.href === u), cfg.exclusiveUrl), tag + 'both paid plans open the checkout');
+      const prices = (await pg.locator('.price').allTextContents()).map((x) => x.replace(/[^\d.,]/g, '').replace(',', '.'));
+      ok(prices.join() === [0, cfg.firstMonth || cfg.plans.monthly, cfg.plans.yearly].join(), tag + 'prices match config: ' + prices);
+      if (cfg.firstMonth) ok((await pg.textContent('#monthPer')).replace(',', '.').includes(String(cfg.plans.monthly)), tag + 'the price after the first month is stated');
+      ok(await pg.locator('.single.locked button:disabled').count() === 1 && await pg.locator('.single a, .single .wait').count() === 0, tag + 'locked single pick, no countdown');
+      ok(await pg.locator('.months li:not(.open)').count() === cfg.record.positive.length && await pg.locator('.months .open').count() === 1, tag + 'one slab per positive month, plus the open one');
+      const beat = async (f) => { await pg.evaluate((q) => { const n = document.getElementById('night'); window.scrollTo({ top: n.offsetTop + q * (n.offsetHeight - innerHeight), behavior: 'instant' }); }, f); await pg.waitForTimeout(1500); };
+      await beat(0.05);
+      ok(digits(await pg.textContent('.beats .now strong')) === '3314' && await pg.locator('.names .cut').count() === 0, tag + 'the night starts with every name');
+      await beat(0.98);
+      ok(await pg.textContent('.beats .now strong') === '2' && await pg.locator('.names li:not(.cut)').count() === 2, tag + 'two names are left at the end');
+      ok(await pg.evaluate(() => document.querySelector('.names li:last-child').getBoundingClientRect().bottom <= innerHeight), tag + 'every name fits on the screen');
+      await pg.locator('#bankRange').fill('2000');
+      ok((await pg.locator('#stakeRows dd').allTextContents()).map(digits).join() === '10,16,20', tag + 'stakes follow the bankroll');
+    }
+    if (width === 360) {
+      await pg.click('#menuBtn');
+      await pg.click('#nav [data-go="home#sports"]');
+      await pg.waitForURL(/#sports$/);
+      ok(pg.url().includes('/en/') === (lang === 'en'), tag + 'menu keeps the language');
+    }
+    await ctx.close();
+  }
+
+  // the months claim goes away by itself once its check is too old
+  ({ ctx, pg } = await open('?lang=en', null, []));
+  await ctx.addInitScript(() => { const D = Date; window.Date = class extends D { constructor(...a) { super(...(a.length ? a : ['2027-02-01T12:00:00Z'])); } }; });
+  await pg.reload({ waitUntil: 'networkidle' });
+  ok(await pg.locator('#months').isHidden() && await pg.textContent('#heroTitle') === I.en['hero.fallback'], 'an old months claim is not shown');
+  await ctx.close();
+
+  // less motion: nothing pinned, everything readable at once
+  ({ ctx, pg } = await open('?lang=el', { reducedMotion: 'reduce' }, []));
+  ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.scene')).position === 'static' && Array.from(document.querySelectorAll('.beats li')).every((n) => getComputedStyle(n).opacity === '1')), 'reduced motion shows the still page');
+  await ctx.close();
+
+  // language switch
+  ({ ctx, pg } = await open('?lang=el', null, []));
+  await pg.click('#langEn');
+  ok(await pg.title() === I.en['meta.home.title'] && !GREEK.test(await text(pg)) && /lang=en/.test(pg.url()), 'switch to English');
+  await ctx.close();
+
+  // single picks: on sale before the start, gone after it, only Tribute/Telegram links
+  const at = (min) => new Date(Date.now() + min * 60000).toISOString();
+  const one = (o) => Object.assign({ match: 'A v B', sport: 'Football', league: 'Test', odds: 2, price: 3, starts: at(60), url: 'https://web.tribute.tg/p/1' }, o);
+  ({ ctx, pg } = await open('?lang=en', null, [one(), one({ match: 'Started', starts: at(-1) }), one({ match: 'Bad link', url: 'https://example.com/' })]));
+  ok(await pg.locator('.single').count() === 1 && await pg.locator('.single a').count() === 1 && (await pg.textContent('.single')).includes('€3'), 'only the open single pick is on sale');
+  await ctx.close();
+
+  // the old results page and its data
+  for (const [from, to] of [['results/', cfg.siteUrl], ['en/results/', cfg.siteUrl + 'en/']]) {
+    ctx = await b.newContext(); pg = await ctx.newPage();
+    await ctx.route(cfg.siteUrl + '**', (r) => (r.request().url().includes('/results/') ? r.continue() : r.fulfill({ contentType: 'text/html', body: 'home' })));
+    await pg.goto(base + from).catch(() => {});
+    await pg.waitForURL(to, { timeout: 5000 }).catch(() => {});
+    ok(pg.url() === to, from + ' sends visitors home');
+    await ctx.close();
+  }
+  ok((await fetch(base + 'public.json')).status === 404, 'public.json is not served');
+
+  // service worker: an older version's stored results are wiped, and the page works offline
+  ({ ctx, pg } = await open('', { serviceWorkers: 'allow' }));
+  await pg.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await pg.reload({ waitUntil: 'networkidle' });
+  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v9', 'only the current cache is kept');
+  await ctx.setOffline(true);
+  errors.push = () => 0; // going offline on purpose: singles.json fails
+  await pg.reload({ waitUntil: 'domcontentloaded' });
+  ok(await pg.locator('.plan').count() === 3, 'page works offline from cache');
+  await ctx.close();
+
+  ok(errors.length === 0, 'no console errors / failed requests' + (errors.length ? ': ' + errors.slice(0, 5).join(' | ') : ''));
+  await b.close();
+  if (srv) srv.close();
+  console.log(bad ? bad + ' failure(s)' : 'ALL OK');
+  process.exit(bad ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

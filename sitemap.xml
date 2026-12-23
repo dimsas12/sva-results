@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://svaconsult.github.io/</loc>
+    <xhtml:link rel="alternate" hreflang="el" href="https://svaconsult.github.io/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://svaconsult.github.io/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://svaconsult.github.io/"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://svaconsult.github.io/en/</loc>
+    <xhtml:link rel="alternate" hreflang="el" href="https://svaconsult.github.io/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://svaconsult.github.io/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://svaconsult.github.io/"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://svaconsult.github.io/nba/</loc>
+    <xhtml:link rel="alternate" hreflang="el" href="https://svaconsult.github.io/nba/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://svaconsult.github.io/en/nba/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://svaconsult.github.io/nba/"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://svaconsult.github.io/en/nba/</loc>
+    <xhtml:link rel="alternate" hreflang="el" href="https://svaconsult.github.io/nba/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://svaconsult.github.io/en/nba/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://svaconsult.github.io/nba/"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://svaconsult.github.io/european-basketball/</loc>
+    <xhtml:link rel="alternate" hreflang="el" href="https://svaconsult.github.io/european-basketball/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://svaconsult.github.io/en/european-basketball/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://svaconsult.github.io/european-basketball/"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://svaconsult.github.io/en/european-basketball/</loc>
+    <xhtml:link rel="alternate" hreflang="el" href="https://svaconsult.github.io/european-basketball/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://svaconsult.github.io/en/european-basketball/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://svaconsult.github.io/european-basketball/"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://svaconsult.github.io/football/</loc>
+    <xhtml:link rel="alternate" hreflang="el" href="https://svaconsult.github.io/football/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://svaconsult.github.io/en/football/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://svaconsult.github.io/football/"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://svaconsult.github.io/en/football/</loc>
+    <xhtml:link rel="alternate" hreflang="el" href="https://svaconsult.github.io/football/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://svaconsult.github.io/en/football/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://svaconsult.github.io/football/"/>
+    <changefreq>weekly</changefreq>
+  </url>
+</urlset>
