@@ -71,6 +71,7 @@ const digits = (s) => s.replace(/\D/g, '');
       ok(await pg.evaluate(() => document.querySelector('.names li:last-child').getBoundingClientRect().bottom <= innerHeight), tag + 'every name fits on the screen');
       await beat(0.98);
       ok(await pg.locator('.night.won .beats .now h3').count() === 1 && await pg.locator('.names em:visible').count() === 2, tag + 'the last beat says how both picks ended');
+      ok(await pg.evaluate(() => { const c = document.querySelector('.check').getBoundingClientRect(), n = document.querySelector('.names').getBoundingClientRect(); return c.width > 0 && (c.bottom <= n.top || c.right <= n.left); }), tag + 'the green check does not touch the names');
       ok(await pg.evaluate(() => [...document.querySelectorAll('.names .keep')].every((x) => x.getBoundingClientRect().right <= innerWidth)), tag + 'both results fit the width');
       ok(await pg.locator('.slip-won strong').count() === 1, tag + 'the free pick shows its result');
       await pg.locator('#bankRange').fill('2000');
@@ -125,7 +126,7 @@ const digits = (s) => s.replace(/\D/g, '');
   ({ ctx, pg } = await open('', { serviceWorkers: 'allow' }));
   await pg.evaluate(async () => { await navigator.serviceWorker.ready; });
   await pg.reload({ waitUntil: 'networkidle' });
-  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v11', 'only the current cache is kept');
+  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v12', 'only the current cache is kept');
   await ctx.setOffline(true);
   errors.push = () => 0; // going offline on purpose: singles.json fails
   await pg.reload({ waitUntil: 'domcontentloaded' });
