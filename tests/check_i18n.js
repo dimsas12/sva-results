@@ -97,7 +97,7 @@ Object.keys(out).forEach((f) => { if (read(f) !== out[f]) fail(`${f} is out of d
 if (!read('index.html').includes(`<title>${I.el['meta.home.title']}</title>`)) fail('index.html <title> differs from i18n el');
 if (!read('en/index.html').includes(`<title>${I.en['meta.home.title']}</title>`)) fail('en/index.html <title> differs from i18n en');
 if (I.en['footer.disclaimer'] !== 'Past results do not guarantee future ones. 21+ only. Gamble responsibly.') fail('EN disclaimer text changed');
-if (I.el['footer.disclaimer'] !== 'Τα προηγούμενα αποτελέσματα δεν εγγυώνται μελλοντικά. Μόνο για 21+. Παίξε υπεύθυνα.') fail('EL disclaimer text changed');
+if (I.el['footer.disclaimer'] !== 'Τα αποτελέσματα του παρελθόντος δεν εγγυώνται τα μελλοντικά. Μόνο για 21+. Παίξε υπεύθυνα.') fail('EL disclaimer text changed');
 
 // single picks are public: only these fields, so the pick itself can never leak
 const SINGLE_KEYS = ['match', 'sport', 'league', 'odds', 'price', 'starts', 'url'];

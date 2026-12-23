@@ -37,7 +37,7 @@ FAQ · EL/EN switch · responsible play wording.
 3. Owner picked **A, "Night shift"**, 23 Dec 2026.
 4. Full site built in that direction on this branch. Done, 23 Dec 2026.
 5. Tested: phone, tablet and desktop widths, both languages, links and buttons, reduced motion, performance (results below).
-6. **Waiting:** owner approves, then merge to `main` and publish.
+6. Owner asked for two fixes and then to publish (23 Dec 2026): each step of the night must finish its movement, and the Greek must read as natural Greek. Both done, merged to `main` the same day.
 
 ## Audit of the current site (23 Dec 2026)
 
@@ -76,6 +76,9 @@ Weak:
 - No results chart: the full record stays off the site (owner's decision of 23 Dec 2026).
 - Age notice is 21+ (header badge, footer, responsible gambling text).
 - Inline styles are not allowed by the page's Content-Security-Policy: set CSS variables from `app.js`, never in the HTML.
+- The night runs on a clock, not on the scroll position: the scroll only chooses the step, and each step always plays to its end
+  (owner's request: nothing may stop mid-movement).
+- Greek is written as Greek, not translated from the English: betting words as Greek bettors use them (αποδόσεις, ποντάρεις, ματς, σκεπτικό).
 - The class `.field` is the blue band. Do not reuse it for anything else.
 
 ## Test results (23 Dec 2026)
@@ -86,9 +89,7 @@ Weak:
 
 ## Open items
 
-- Owner: approve, or ask for changes.
 - Check on a real iPhone before publishing (sticky scene, address bar, dot sharpness).
-- Share images (`og.png`, `og-en.png`) still show the old blue design: `node tools/og_image.js` after approval.
 - Months claim: recheck at the start of each month (see README).
 
 ## Preview

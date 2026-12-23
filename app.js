@@ -282,7 +282,7 @@
     var beats, names, ticks, scene, field;
     var N = 3314, KEPT = 89, BEATS = 8;
     var gx, gy, tx, ty, r1, r2, kind, row, kept = [];
-    var W = 0, H = 0, step = 8, top = 0, bottom = 0, at = -1, cur = 0, goal = 0, inCur = 0, inGoal = 0, raf = 0, lastW = 0;
+    var W = 0, H = 0, step = 8, top = 0, bottom = 0, at = -1, cur = 0, goal = 0, inCur = 0, inGoal = 0, raf = 0, lastW = 0, clock = 0;
     function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     function ease(v) { return 1 - Math.pow(1 - v, 3); }
 
@@ -350,7 +350,7 @@
       }
       for (j = 0; j < kept.length; j++) {
         i = kept[j];
-        var lit = clamp((p - 0.96) / 0.3);
+        var lit = clamp((p - 1) / 0.3);
         m = ease(clamp((p - 1.5 - r1[i] * 0.14) / 0.3));
         x = gx[i] + (tx[i] - gx[i]) * m; y = gy[i] + (ty[i] - gy[i]) * m;
         a = clamp((enter * 1.5 - (gy[i] / H) * 0.9 - r2[i] * 0.3) / 0.12) * (0.5 + lit * 0.5);
@@ -388,26 +388,29 @@
         at = i;
         Array.prototype.forEach.call(beats, function (b, k) { b.className = k === i ? 'now' : k < i ? 'past' : ''; });
         Array.prototype.forEach.call(ticks, function (b, k) { b.className = k <= i ? 'on' : ''; });
-        night.classList.toggle('done', i >= BEATS - 2);
-        night.classList.toggle('won', i === BEATS - 1);
         var n = beats[i].querySelector('[data-count]');
         if (n) roll(n, was < 0 ? 0 : i === 0 ? 89 : i === 1 ? 3314 : 89, 900);
       }
       night.classList.toggle('named', p >= 1.62);
+      night.classList.toggle('done', p >= BEATS - 2);
+      night.classList.toggle('won', p >= BEATS - 1);
       Array.prototype.forEach.call(names, function (n) {
         var c = +n.getAttribute('data-cut');
         if (c) n.classList.toggle('cut', p >= c + 0.12);
       });
     }
 
-    function frame() {
+    /* The scroll only chooses the step. The movement itself runs on the clock and always plays to the end of that
+     * step, so stopping the finger between two steps never leaves dots or names halfway. */
+    function frame(ts) {
       raf = 0;
-      cur += (goal - cur) * 0.2; inCur += (inGoal - inCur) * 0.12;
-      if (Math.abs(goal - cur) < 0.002) cur = goal;
-      if (Math.abs(inGoal - inCur) < 0.002) inCur = inGoal;
-      beat(Math.min(BEATS - 1, Math.floor(cur)), cur);
+      var dt = Math.min(0.05, (ts - (clock || ts)) / 1000), gap = goal - cur, move = Math.max(1, Math.abs(gap) * 3) * dt; // one step takes a second; a jump over several catches up faster
+      clock = ts;
+      cur = Math.abs(gap) <= move ? goal : cur + (gap > 0 ? move : -move);
+      inCur = inGoal > inCur ? Math.min(inGoal, inCur + dt * 1.1) : Math.max(inGoal, inCur - dt * 2);
+      beat(Math.min(BEATS - 1, Math.floor(goal)), cur); // the words change at once, the dots and names follow
       paint(cur, inCur);
-      if (cur !== goal || inCur !== inGoal) raf = requestAnimationFrame(frame);
+      if (cur !== goal || inCur !== inGoal) raf = requestAnimationFrame(frame); else clock = 0;
     }
     function draw() {
       queued = false;
@@ -416,8 +419,8 @@
       if (!pinned) return;
       var r = night.getBoundingClientRect();
       if (r.top > vh || r.bottom < 0) return;
-      goal = clamp(-r.top / (r.height - vh)) * (BEATS - 0.001);
-      inGoal = clamp(1 - r.top / vh);
+      inGoal = r.top < vh * 0.5 ? 1 : 0;
+      goal = inGoal ? Math.min(BEATS - 1, Math.floor(clamp(-r.top / (r.height - vh)) * BEATS)) + 0.999 : 0; // the settled end of the step on screen
       if (!raf) raf = requestAnimationFrame(frame);
     }
     function resize() {
