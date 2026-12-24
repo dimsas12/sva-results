@@ -33,7 +33,9 @@ const digits = (s) => s.replace(/\D/g, '');
   async function open(url, opts, singles) {
     const ctx = await b.newContext(Object.assign({ viewport: { width: 360, height: 800 }, hasTouch: true, serviceWorkers: 'block' }, opts || {}));
     const pg = await ctx.newPage();
-    pg.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') { if (!/Service Worker registration blocked/.test(m.text())) errors.push(url + ' console: ' + m.text()); } });
+    /* headless Chromium draws WebGL in software and then notes that reading the picture back is slow ("GPU stall due to
+     * ReadPixels"): that is the test browser talking about itself, not the page (scene.js never reads pixels) */
+    pg.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') { if (!/Service Worker registration blocked|GL Driver Message \(OpenGL, Performance.*ReadPixels/.test(m.text())) errors.push(url + ' console: ' + m.text()); } });
     // Chrome skips the page-change animation when the next page's CSS is not in yet; the visitor sees a plain page change
     pg.on('pageerror', (e) => { if (!/Transition was aborted/.test(e.message)) errors.push(url + ' pageerror: ' + e.message); });
     pg.on('request', (r) => { if (/public\.json/.test(r.url())) errors.push(url + ' asks for the results data'); });
@@ -118,6 +120,25 @@ const digits = (s) => s.replace(/\D/g, '');
   // less motion: nothing pinned, everything readable at once
   ({ ctx, pg } = await open('?lang=el', { reducedMotion: 'reduce' }, []));
   ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.scene')).position === 'static' && Array.from(document.querySelectorAll('.beats li')).every((n) => getComputedStyle(n).opacity === '1')), 'reduced motion shows the still page');
+  ok(await pg.evaluate(() => !document.documentElement.classList.contains('gl') && !window.SVA3D.live && getComputedStyle(document.getElementById('gl')).display === 'none'), 'reduced motion: no 3D layer');
+  await ctx.close();
+
+  /* the 3D layer: it runs on the home page and on a sport page, and the 2D night takes over where there is no WebGL */
+  for (const dir of ['', 'football/']) {
+    ({ ctx, pg } = await open(dir + '?lang=el', { viewport: { width: 1280, height: 800 } }, []));
+    await pg.waitForTimeout(600);
+    ok(await pg.evaluate(() => window.SVA3D.live && document.documentElement.classList.contains('gl') && getComputedStyle(document.getElementById('gl')).position === 'fixed' && getComputedStyle(document.getElementById('gl')).pointerEvents === 'none' && document.getElementById('gl').width > 0), (dir || 'home') + ': the 3D layer runs');
+    if (!dir) ok(await pg.evaluate(() => getComputedStyle(document.getElementById('dots')).display === 'none'), 'home: the 2D dots are off while the 3D layer runs');
+    await ctx.close();
+  }
+  ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true, serviceWorkers: 'block' });
+  pg = await ctx.newPage();
+  pg.on('pageerror', (e) => errors.push('no WebGL pageerror: ' + e.message));
+  await pg.addInitScript(() => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind) { return /webgl/.test(kind) ? null : real.apply(this, arguments); }; });
+  await pg.goto(base + '?lang=el', { waitUntil: 'networkidle' });
+  await pg.evaluate(() => { const n = document.getElementById('night'); scrollTo({ top: n.offsetTop + 0.56 * (n.offsetHeight - innerHeight), behavior: 'instant' }); });
+  await pg.waitForTimeout(2500);
+  ok(await pg.evaluate(() => !window.SVA3D.live && !document.documentElement.classList.contains('gl') && getComputedStyle(document.getElementById('dots')).display === 'block' && document.querySelectorAll('.names .cut').length > 0 && document.querySelectorAll('.plan').length === 3), 'without WebGL the page works and the night is drawn in 2D');
   await ctx.close();
 
   // language switch
@@ -148,7 +169,7 @@ const digits = (s) => s.replace(/\D/g, '');
   ({ ctx, pg } = await open('', { serviceWorkers: 'allow' }));
   await pg.evaluate(async () => { await navigator.serviceWorker.ready; });
   await pg.reload({ waitUntil: 'networkidle' });
-  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v18', 'only the current cache is kept');
+  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v19', 'only the current cache is kept');
   await ctx.setOffline(true);
   errors.push = () => 0; // going offline on purpose: singles.json fails
   await pg.reload({ waitUntil: 'domcontentloaded' });

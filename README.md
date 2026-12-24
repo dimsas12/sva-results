@@ -1,6 +1,6 @@
 # SVA CONSULT website
 
-Static site (plain HTML/CSS/JS, no build step, no dependencies, no cookies) served by GitHub Pages at https://svaconsult.github.io/. Greek and English.
+Static site (plain HTML/CSS/JS and one WebGL scene, no build step, no dependencies, no cookies) served by GitHub Pages at https://svaconsult.github.io/. Greek and English.
 
 The site describes the service and shows no results figures. `tests/check_i18n.js` guards this.
 
@@ -17,18 +17,24 @@ This repository is the source. The repository `svaconsult/svaconsult.github.io` 
 
 - `config.js`: Telegram link, Tribute checkout, plan prices, contact, support organisation, site address.
 - `i18n.js`: every text, in both languages. Scan times are written in the FAQ and on the sport pages.
-- `tools/*.template.html`: page structure. `app.js`: the interface.
+- `tools/*.template.html`: page structure. `app.js`: the interface. `scene.js`: the 3D layer (raw WebGL, no library).
 - After editing a template, `i18n.js` or `config.js` run `node tools/gen_pages.js` and commit the result.
 
 ## The months claim
 
 `record` in `config.js` lists the full months that closed positive. Check it at the start of every month; the comment there says what to change. After `goodUntil` the page stops showing the claim by itself.
 
-## Motion
+## Motion and 3D
 
 The still page is the base: everything in `style.css` above the motion block. The motion block only applies when the visitor has not asked
 for less motion and `app.js` has started (it adds `.ready` to the page, `.live` to the night scene and `.in` to what comes on screen).
-The night scene is a canvas of 3,314 dots drawn from the scroll position (`watchScroll` in `app.js`). See `PROJECT.md` for the redesign notes.
+
+`scene.js` draws one fixed WebGL canvas (`#gl`) between the backgrounds of the sections and their texts: one light for every price
+compared (3,314 on the home page, the page's own count on a sport page). The scroll moves the camera and chooses the shape
+(arena, court or pitch, floor, logo); the pointer or a finger pushes the lights. `app.js` owns the steps of the night (`watchScroll`)
+and tells the scene how far it is. While the scene runs the page has the class `gl`; without WebGL, with reduced motion, after a lost
+context or on a machine that cannot keep up, that class is absent and the night is drawn by the 2D canvas of `app.js` as before.
+There is no video and no outside file: everything is drawn in the browser. See `PROJECT.md` for the notes.
 
 ## Plans
 

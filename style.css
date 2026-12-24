@@ -111,7 +111,7 @@ button{background:none;color:inherit;border:2px solid currentColor;padding:0 var
 /* ---------- a real night, cut by cut (still version) ---------- */
 .night{position:relative;border-top:2px solid var(--line)}
 .scene-in{padding-block:clamp(48px,7vw,96px) var(--s5)}
-#dots,.meter,.next{display:none}
+#dots,#gl,.meter,.next{display:none}
 .night-head h2{margin-bottom:var(--s2)}
 .night-head p{color:var(--muted);margin:0}
 .beats,.names{list-style:none;margin:0;padding:0}
@@ -405,3 +405,14 @@ footer{padding-block:clamp(40px,6vw,80px) calc(clamp(40px,6vw,80px) + 70px);colo
   .live .names span{font-size:1.05rem}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after,::view-transition-new(root){animation:none!important;transition:none!important}}
+
+/* ---------- the 3D layer (scene.js) ----------
+ * .gl is on the page only while the WebGL scene runs. Its canvas is fixed and sits above the backgrounds of the
+ * sections and under their texts, so the same lights can pass behind every section of the page. */
+.gl #gl{display:block;position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none}
+.gl main>section>.wrap,.gl .night-after,.gl .sport>.wrap,.gl footer{position:relative;z-index:2}
+.gl .scene{z-index:2}
+.gl #dots,.gl .court,.gl .lines,.gl .grid{display:none}
+.gl .paper{clip-path:none;background:none}
+.gl .paper::before{content:"";position:absolute;inset:0;background:var(--paper);clip-path:polygon(0 clamp(18px,3vw,44px),100% 0,100% calc(100% - clamp(18px,3vw,44px)),0 100%)}
+@media(max-width:899px){.gl footer{padding-bottom:calc(46vh + 70px);padding-bottom:calc(46svh + 70px)}} /* phones: room at the very end, where the lights become the logo */

@@ -67,9 +67,35 @@ Weak:
 - Phone bar at the bottom now has two buttons: free channel and plans.
 - Sport pages share the new header, hero and styles.
 
+## The 3D layer (branch `redesign-3d`, 24 Dec 2026)
+
+Owner's brief: one long home page where the scroll drives a live 3D story that reacts to the visitor; keep everything in "Rules".
+
+- `scene.js`, raw WebGL (WebGL 1), about 40 KB, no library and no asset files. One fixed canvas `#gl` above the section backgrounds
+  and under the texts (`.gl` rules at the end of `style.css`), so the same lights pass behind every section.
+- The story, one light per price compared: the lights fly in and take their seats in an arena (hero) -> the camera goes inside
+  (3,314) -> a leaning sheet of blue light turns once around the house and puts all but 89 out -> twelve lights come to the names,
+  each tied by a thread to its light in the stands; a cut name loses its light -> two are sent (a pulse runs down the thread) ->
+  both win and the whole house stands up once in green -> the lights leave and draw the court or pitch of the sport under the
+  pointer (on phones: the sport in the middle of the screen) -> a floor of lights where one in a hundred stands up (a 1% stake)
+  and a wave runs when the slider moves -> the same floor under the plans -> the logo.
+- Reacts to: scroll (camera, shape, speed streaks), pointer or finger (lights are pushed and lit, camera leans), hover on a sport,
+  the bankroll slider, and the tilt of the phone where the browser gives it without a permission prompt.
+- `app.js` still owns the steps of the night, the names and every text; it calls `SVA3D.night(step, enter)`. The lights follow the
+  steps a little behind the words so the blade can be seen. The DOM of the night is unchanged, so the tests of the steps still hold.
+- Colours by place: white and blue on navy, ink on the white band, white on the blue band (the shader is told where those bands are).
+- Speed: 3,314 points and a few lines, no post-processing. Pixel ratio capped at 1.5 (desktop) and 2 (phones); half the frames when
+  nothing moves; if frames are slow the picture is made smaller, and if that is not enough the scene stops and the 2D night takes over.
+- Fallbacks: reduced motion -> still page, no canvas. No WebGL, lost context or a too-slow machine -> no `.gl`, 2D night of `app.js`.
+- Footage: the brief asked for clips made with Muse Video 2 on Higgsfield. The Higgsfield connector available to the session was
+  read-only (it cannot generate), no `higgsfield` command was installed, and the workspace had 10 credits. No footage was made,
+  0 credits were spent, and the page has no video element or empty slot: the 3D scenes carry those moments.
+- Not checked: a real Intel Iris Xe or NVIDIA laptop, a real iPhone or Android phone. Built and tested in headless Chromium
+  (software WebGL) only.
+
 ## Decisions
 
-- No animation library. Canvas, SVG and CSS only. The whole home page is about 180 KB with fonts and icons before compression.
+- No animation library. Canvas, SVG, CSS and (since 24 Dec 2026, with the owner's leave to replace this rule) one hand-written WebGL scene, `scene.js`. Still no library: the whole home page is about 220 KB with fonts and icons before compression.
 - Motion sits on top of a finished still page: `style.css` up to the motion block is the still page; `app.js` adds `.ready`
   (page), `.live` (night) and `.in` (on screen). If the script fails, or with reduced motion, the still page shows.
 - Dots, not invented odds: each dot stands for one real price compared; no made-up numbers are drawn.
@@ -89,6 +115,13 @@ Weak:
 - Phone profile with a 4x slower processor: no layout shift (CLS 0), the night scene holds 60 frames a second (95% of frames within 33 ms).
 - Chromium only. Not yet checked on a real iPhone (Safari) or Android phone.
 
+## Test results, 3D layer (24 Dec 2026)
+
+- `node tests/check_i18n.js`: OK. `node tests/browser_check.js`: ALL OK, including the new checks (the 3D layer runs on the home page
+  and on a sport page; reduced motion has no 3D layer; without WebGL the page works and the night is drawn in 2D).
+- Headless Chromium, software WebGL: the scene's own work per frame is about 0.5 ms on desktop and 2 ms (5 ms at worst) on a phone
+  profile with a 4x slower processor, while scrolling the whole page. This says nothing certain about a real graphics chip.
+
 ## Open items
 
 - Check on a real iPhone before publishing (sticky scene, address bar, dot sharpness).
@@ -97,9 +130,11 @@ Weak:
 ## Preview
 
 ```
-python3 -m http.server 8801        # from the repository root
+python3 -m http.server 8801        # from the repository root (Windows: py -m http.server 8801)
 # http://localhost:8801/   and   http://localhost:8801/en/
 ```
+
+On Windows, `tools\preview.cmd` does the same and opens the browser (needs Python or Node).
 
 Nothing on this branch is published. GitHub Pages serves `main` only.
 

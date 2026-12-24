@@ -1,5 +1,6 @@
 /* SVA CONSULT site: home and one page per sport. Vanilla JS, no dependencies, no cookies, no trackers.
- * Texts: i18n.js. The only data it loads is singles.json. */
+ * Texts: i18n.js. The only data it loads is singles.json. The 3D layer is scene.js: this file starts it and tells it
+ * where the night is; when it is not running, the night is drawn here in 2D. */
 (function () {
   'use strict';
 
@@ -14,6 +15,7 @@
   var lang = 'el';
   var singles = [];
   var relayout = function () {}; // set by the night scene: its dots are placed from the size of the texts
+  var G = window.SVA3D;          // the 3D layer, if scene.js loaded
   document.documentElement.classList.add('ready'); // the motion in style.css waits for this, so a page whose script failed stays readable
 
   /* ---------- helpers ---------- */
@@ -412,9 +414,11 @@
       cur = Math.abs(gap) <= move ? goal : cur + (gap > 0 ? move : -move);
       inCur = inGoal > inCur ? Math.min(inGoal, inCur + dt * 1.1) : Math.max(inGoal, inCur - dt * 2);
       beat(Math.min(BEATS - 1, Math.floor(goal)), cur); // the words change at once, the dots and names follow
-      paint(cur, inCur);
+      show();
       if (cur !== goal || inCur !== inGoal) raf = requestAnimationFrame(frame); else clock = 0;
     }
+    /* the lights of the 3D arena when it runs, the 2D dots when it does not */
+    function show() { if (G && G.live) G.night(cur, inCur); else paint(cur, inCur); }
     function draw() {
       queued = false;
       var doc = document.documentElement, y = window.pageYOffset, vh = window.innerHeight;
@@ -429,7 +433,7 @@
     function resize() {
       if (pinned && window.innerWidth !== lastW) { // phones fire resize when the address bar hides: only a new width counts
         lastW = window.innerWidth;
-        layout(); paint(cur, inCur);
+        layout(); show();
       }
       draw();
     }
@@ -496,13 +500,17 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
 
   setLang(detectLang(), false);
+  /* 3D only for visitors who have not asked for less motion; if it stops (lost context, slow machine) the 2D night takes over */
+  if (G && !calm() && (ON_HOME || cfg.counts && cfg.counts[KIND])) {
+    G.start({ page: KIND, count: ON_HOME ? cfg.counts.nba : cfg.counts[KIND], onStop: function () { relayout(); } });
+  }
   watchJoinBar();
   watchReveals();
   watchScroll();
   registerWorker();
   loadAnalytics();
   if (ON_HOME) {
-    $('bankRange').addEventListener('input', renderStake);
+    $('bankRange').addEventListener('input', function () { renderStake(); if (G && G.live) G.pulse(); });
     loadSingles();
     setInterval(renderSingles, 30000); // locks a pick at its start time
     setInterval(loadSingles, 180000);  // unlocks a new one on an open page
