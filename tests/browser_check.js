@@ -84,6 +84,8 @@ const digits = (s) => s.replace(/\D/g, '');
       }
       await beat(0.05);
       ok(digits(await pg.textContent('.beats .now strong')) === '3314' && await pg.locator('.names .cut').count() === 0, tag + 'the night starts with every name');
+      await beat(0.56);
+      ok(await pg.locator('.names .now').count() === 3 && await pg.locator('.names .now.cut').count() === 3 && await pg.locator('.names .cut:not(.now)').count() === 6, tag + 'the names a step cuts stand apart from the older cuts');
       await beat(0.7);
       ok(await pg.locator('.names li:not(.cut)').count() === 3 && await pg.locator('.names .ask:not(.cut)').count() === 1, tag + 'the pick in doubt is still open while its step is on');
       await beat(0.81);
@@ -146,7 +148,7 @@ const digits = (s) => s.replace(/\D/g, '');
   ({ ctx, pg } = await open('', { serviceWorkers: 'allow' }));
   await pg.evaluate(async () => { await navigator.serviceWorker.ready; });
   await pg.reload({ waitUntil: 'networkidle' });
-  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v17', 'only the current cache is kept');
+  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v18', 'only the current cache is kept');
   await ctx.setOffline(true);
   errors.push = () => 0; // going offline on purpose: singles.json fails
   await pg.reload({ waitUntil: 'domcontentloaded' });

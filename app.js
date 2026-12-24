@@ -396,8 +396,10 @@
       night.classList.toggle('won', p >= BEATS - 1);
       Array.prototype.forEach.call(names, function (n) {
         var c = +n.getAttribute('data-cut');
-        if (c) n.classList.toggle('cut', p >= c + 0.12);
-        if (n.hasAttribute('data-ask')) n.classList.toggle('ask', i === +n.getAttribute('data-ask')); // the one in doubt stays open while its step is on, and is cut in the next
+        var ask = n.hasAttribute('data-ask');
+        if (c) n.classList.toggle('cut', p >= c + (ask ? 0.12 : 0.7));
+        if (c && !ask) n.classList.toggle('now', i === c); // a step's own names stand out first, are cut after, and stay brighter than older cuts while it is on
+        if (ask) n.classList.toggle('ask', i === +n.getAttribute('data-ask')); // the one in doubt stays open while its step is on, and is cut in the next
       });
     }
 

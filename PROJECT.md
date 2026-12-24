@@ -78,6 +78,8 @@ Weak:
 - Inline styles are not allowed by the page's Content-Security-Policy: set CSS variables from `app.js`, never in the HTML.
 - The night runs on a clock, not on the scroll position: the scroll only chooses the step, and each step always plays to its end
   (owner's request: nothing may stop mid-movement).
+- In the night, a step's own names are highlighted first, crossed out after, and stay brighter than older cuts while that step is on.
+  The pick in doubt stays open during its step and is crossed out in the next (owner's request).
 - Greek is written as Greek, not translated from the English: betting words as Greek bettors use them (αποδόσεις, ποντάρεις, ματς, σκεπτικό).
 - The class `.field` is the blue band. Do not reuse it for anything else.
 
