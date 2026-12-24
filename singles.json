@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "match": "New York Knicks vs San Antonio Spurs",
+    "sport": "basketball",
+    "league": "NBA",
+    "odds": 1.8,
+    "price": 3,
+    "starts": "2026-12-25T19:00+02:00",
+    "url": "https://web.tribute.tg/p/PAB"
+  }
+]
