@@ -332,6 +332,8 @@ footer{padding-block:clamp(40px,6vw,80px) calc(clamp(40px,6vw,80px) + 70px);colo
   .live .names li::after{content:"";position:absolute;left:-4px;right:0;top:50%;height:.28em;background:var(--blue);transform:rotate(-1.2deg) scaleX(0);transform-origin:0 50%;transition:transform .5s var(--out)}
   .live .names .cut::after{transform:rotate(-1.2deg)}
   .live .names .cut{opacity:.34}
+  .live .names .ask b{color:var(--blue);animation:ask 1.2s ease-in-out infinite}
+  @keyframes ask{50%{opacity:.45}}
   .live .names .keep::after{display:none}
   .live .names .keep{flex-wrap:nowrap;color:#fff;padding-left:0;background:linear-gradient(120deg,#fff 50%,transparent 50.2%) 100% 0/220% 100% no-repeat,linear-gradient(120deg,var(--field) 50%,transparent 50.2%) 100% 0/220% 100% no-repeat;transition:background-position .8s var(--out),transform .8s var(--out),color .3s,padding .5s var(--out)}
   .live .names .keep span{display:inline}

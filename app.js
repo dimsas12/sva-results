@@ -397,6 +397,7 @@
       Array.prototype.forEach.call(names, function (n) {
         var c = +n.getAttribute('data-cut');
         if (c) n.classList.toggle('cut', p >= c + 0.12);
+        if (n.hasAttribute('data-ask')) n.classList.toggle('ask', i === +n.getAttribute('data-ask')); // the one in doubt stays open while its step is on, and is cut in the next
       });
     }
 
