@@ -7,6 +7,7 @@
   var I = window.I18N, cfg = window.SITE_CONFIG || {};
   var LANGS = ['el', 'en'];
   var STORE_KEY = 'sva_lang';
+  var MODE_KEY = 'sva_3d';      // '1' the visitor asked for the 3D page, '0' for the regular one
   var STAKES = [0.5, 0.8, 1]; // % of the bankroll
   var KIND = document.body.getAttribute('data-page');
   var ON_HOME = KIND === 'home';
@@ -56,6 +57,8 @@
 
   function storeGet() { try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; } }
   function storeSet(v) { try { localStorage.setItem(STORE_KEY, v); } catch (e) { /* private mode */ } }
+  function modeGet() { try { return localStorage.getItem(MODE_KEY); } catch (e) { return null; } }
+  function modeSet(v) { try { localStorage.setItem(MODE_KEY, v); } catch (e) { /* private mode: we ask again next time */ } }
 
   function rootPath() {
     var m = document.querySelector('meta[name="sva-root"]');
@@ -243,6 +246,34 @@
   /* ---------- motion ---------- */
 
   function calm() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+  /* ---------- 3D or the regular page ----------
+   * The regular page is what loads. A visitor whose browser can draw the 3D scene (and who has not asked for less motion)
+   * is asked once which one they want; the answer is kept in this browser and can be changed from the footer.
+   * If the scene stops by itself (lost context, slow machine) the regular page carries on. */
+  function watchMode() {
+    var box = $('mode'), sw = $('modeSwitch');
+    if (!G || calm() || !G.can() || !(ON_HOME || cfg.counts && cfg.counts[KIND])) return;
+    function start3d() {
+      var ok = G.start({ page: KIND, count: ON_HOME ? cfg.counts.nba : cfg.counts[KIND], onStop: function () { relayout(); } });
+      if (ok) relayout();
+      return ok;
+    }
+    function label(on) { sw.setAttribute('data-i18n', on ? 'mode.off' : 'mode.on'); sw.textContent = on ? t('mode.off') : t('mode.on'); }
+    function close() { box.classList.remove('show'); box.hidden = true; }
+    var want = modeGet();
+    if (want === '1') start3d();
+    label(want === '1');
+    $('footMode').hidden = false;
+    $('mode3d').addEventListener('click', function () { modeSet('1'); close(); label(start3d()); });
+    $('mode2d').addEventListener('click', function () { modeSet('0'); close(); });
+    /* from the footer the page loads again: the scene is built once per page load */
+    sw.addEventListener('click', function () { modeSet(sw.getAttribute('data-i18n') === 'mode.on' ? '1' : '0'); location.reload(); });
+    if (want === null) {
+      box.hidden = false;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('show'); }); });
+    }
+  }
 
   /* rolls a number up (or down) to its data-count */
   function roll(n, from, ms) {
@@ -500,10 +531,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
 
   setLang(detectLang(), false);
-  /* 3D only for visitors who have not asked for less motion; if it stops (lost context, slow machine) the 2D night takes over */
-  if (G && !calm() && (ON_HOME || cfg.counts && cfg.counts[KIND])) {
-    G.start({ page: KIND, count: ON_HOME ? cfg.counts.nba : cfg.counts[KIND], onStop: function () { relayout(); } });
-  }
+  watchMode();
   watchJoinBar();
   watchReveals();
   watchScroll();

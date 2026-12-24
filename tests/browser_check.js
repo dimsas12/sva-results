@@ -120,13 +120,38 @@ const digits = (s) => s.replace(/\D/g, '');
   // less motion: nothing pinned, everything readable at once
   ({ ctx, pg } = await open('?lang=el', { reducedMotion: 'reduce' }, []));
   ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.scene')).position === 'static' && Array.from(document.querySelectorAll('.beats li')).every((n) => getComputedStyle(n).opacity === '1')), 'reduced motion shows the still page');
-  ok(await pg.evaluate(() => !document.documentElement.classList.contains('gl') && !window.SVA3D.live && getComputedStyle(document.getElementById('gl')).display === 'none'), 'reduced motion: no 3D layer');
+  ok(await pg.evaluate(() => !document.documentElement.classList.contains('gl') && !window.SVA3D.live && getComputedStyle(document.getElementById('gl')).display === 'none') && await pg.locator('#mode').isHidden() && await pg.locator('#footMode').isHidden(), 'reduced motion: no 3D layer and no question');
   await ctx.close();
 
   /* the 3D layer: it runs on the home page and on a sport page, and the 2D night takes over where there is no WebGL */
+  /* the question: the regular page loads, the visitor is asked once, and the answer is kept */
+  ({ ctx, pg } = await open('?lang=el', { viewport: { width: 1280, height: 800 } }, []));
+  await pg.waitForTimeout(900);
+  ok(await pg.evaluate(() => !window.SVA3D.live && !document.documentElement.classList.contains('gl') && getComputedStyle(document.getElementById('dots')).display === 'block') && await pg.locator('#mode').isVisible() && await pg.locator('#footMode').isVisible(), 'first visit: the regular page loads and the 3D question shows');
+  ok((await pg.textContent('#mode .mode-q')) === I.el['mode.ask'] && (await pg.textContent('#modeSwitch')) === I.el['mode.on'], 'the question and the footer switch are in Greek');
+  await pg.click('#mode2d');
+  ok(await pg.locator('#mode').isHidden() && await pg.evaluate(() => !window.SVA3D.live && localStorage.getItem('sva_3d') === '0'), 'answer "no": the regular page stays');
+  await pg.reload({ waitUntil: 'networkidle' });
+  await pg.waitForTimeout(600);
+  ok(await pg.locator('#mode').isHidden() && await pg.evaluate(() => !window.SVA3D.live) && (await pg.textContent('#modeSwitch')) === I.el['mode.on'], 'the answer "no" is remembered, without asking again');
+  await Promise.all([pg.waitForNavigation({ waitUntil: 'networkidle' }), pg.click('#modeSwitch')]);
+  await pg.waitForTimeout(600);
+  ok(await pg.evaluate(() => window.SVA3D.live && localStorage.getItem('sva_3d') === '1') && (await pg.textContent('#modeSwitch')) === I.el['mode.off'], 'footer switch turns 3D on');
+  await Promise.all([pg.waitForNavigation({ waitUntil: 'networkidle' }), pg.click('#modeSwitch')]);
+  await pg.waitForTimeout(600);
+  ok(await pg.evaluate(() => !window.SVA3D.live && localStorage.getItem('sva_3d') === '0'), 'footer switch turns 3D off');
+  await ctx.close();
+  ({ ctx, pg } = await open('en/?lang=en', { viewport: { width: 360, height: 800 } }, []));
+  await pg.waitForTimeout(900);
+  ok((await pg.textContent('#mode .mode-q')) === I.en['mode.ask'] && await pg.evaluate(() => { const r = document.getElementById('mode').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.height < innerHeight * 0.45; }), 'the question fits a 360 px phone, in English');
+  await ctx.close();
+
   for (const dir of ['', 'football/']) {
     ({ ctx, pg } = await open(dir + '?lang=el', { viewport: { width: 1280, height: 800 } }, []));
+    await pg.waitForTimeout(900);
+    await pg.click('#mode3d');
     await pg.waitForTimeout(600);
+    ok(await pg.locator('#mode').isHidden() && await pg.evaluate(() => localStorage.getItem('sva_3d') === '1'), (dir || 'home') + ': answer "yes" closes the question and is kept');
     ok(await pg.evaluate(() => window.SVA3D.live && document.documentElement.classList.contains('gl') && getComputedStyle(document.getElementById('gl')).position === 'fixed' && getComputedStyle(document.getElementById('gl')).pointerEvents === 'none' && document.getElementById('gl').width > 0), (dir || 'home') + ': the 3D layer runs');
     if (!dir) ok(await pg.evaluate(() => getComputedStyle(document.getElementById('dots')).display === 'none'), 'home: the 2D dots are off while the 3D layer runs');
     await ctx.close();
@@ -139,6 +164,7 @@ const digits = (s) => s.replace(/\D/g, '');
   await pg.evaluate(() => { const n = document.getElementById('night'); scrollTo({ top: n.offsetTop + 0.56 * (n.offsetHeight - innerHeight), behavior: 'instant' }); });
   await pg.waitForTimeout(2500);
   ok(await pg.evaluate(() => !window.SVA3D.live && !document.documentElement.classList.contains('gl') && getComputedStyle(document.getElementById('dots')).display === 'block' && document.querySelectorAll('.names .cut').length > 0 && document.querySelectorAll('.plan').length === 3), 'without WebGL the page works and the night is drawn in 2D');
+  ok(await pg.locator('#mode').isHidden() && await pg.locator('#footMode').isHidden(), 'without WebGL nobody is asked about 3D');
   await ctx.close();
 
   // language switch
@@ -169,7 +195,7 @@ const digits = (s) => s.replace(/\D/g, '');
   ({ ctx, pg } = await open('', { serviceWorkers: 'allow' }));
   await pg.evaluate(async () => { await navigator.serviceWorker.ready; });
   await pg.reload({ waitUntil: 'networkidle' });
-  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v19', 'only the current cache is kept');
+  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v20', 'only the current cache is kept');
   await ctx.setOffline(true);
   errors.push = () => 0; // going offline on purpose: singles.json fails
   await pg.reload({ waitUntil: 'domcontentloaded' });

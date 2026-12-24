@@ -87,6 +87,9 @@ Owner's brief: one long home page where the scroll drives a live 3D story that r
 - Speed: 3,314 points and a few lines, no post-processing. Pixel ratio capped at 1.5 (desktop) and 2 (phones); half the frames when
   nothing moves; if frames are slow the picture is made smaller, and if that is not enough the scene stops and the 2D night takes over.
 - Fallbacks: reduced motion -> still page, no canvas. No WebGL, lost context or a too-slow machine -> no `.gl`, 2D night of `app.js`.
+- The visitor chooses (owner's request, 24 Dec 2026, when asking to put this live): the regular page loads first and a small card asks
+  once "Want to see it in 3D?". Yes starts the scene in place; no keeps the regular page. The answer stays in the browser
+  (`sva_3d`) and the footer has a link to change it (the page loads again). No one is asked where 3D cannot run or with reduced motion.
 - Footage: the brief asked for clips made with Muse Video 2 on Higgsfield. The Higgsfield connector available to the session was
   read-only (it cannot generate), no `higgsfield` command was installed, and the workspace had 10 credits. No footage was made,
   0 credits were spent, and the page has no video element or empty slot: the 3D scenes carry those moments.
@@ -136,7 +139,7 @@ python3 -m http.server 8801        # from the repository root (Windows: py -m ht
 
 On Windows, `tools\preview.cmd` does the same and opens the browser (needs Python or Node).
 
-Nothing on this branch is published. GitHub Pages serves `main` only.
+The 3D layer was merged to `main` on 24 Dec 2026 at the owner's request. GitHub Pages serves `main` only.
 
 ## Deploy (unchanged)
 

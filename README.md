@@ -36,6 +36,11 @@ and tells the scene how far it is. While the scene runs the page has the class `
 context or on a machine that cannot keep up, that class is absent and the night is drawn by the 2D canvas of `app.js` as before.
 There is no video and no outside file: everything is drawn in the browser. See `PROJECT.md` for the notes.
 
+The regular page is what loads. A visitor whose browser can draw the scene is asked once, in a small card, "Want to see it in 3D?"
+(`#mode` in the layout, `watchMode` in `app.js`, texts `mode.*`). The answer is kept in that browser (`localStorage`, key `sva_3d`:
+`1` for 3D, `0` for the regular page) and can be changed with the link at the bottom of every page. Visitors who asked their
+device for less motion, or whose browser has no WebGL, are not asked and get the regular page.
+
 ## Plans
 
 The buttons open the Tribute checkout (`exclusiveUrl`). `plans` holds the prices shown on the page and must match Tribute. `firstMonth` is the discounted first month there: set it to 0 when that discount is switched off.

@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  var S = window.SVA3D = { live: false, start: start, night: night, pulse: pulse };
+  var S = window.SVA3D = { live: false, can: can, start: start, night: night, pulse: pulse };
   var TAU = Math.PI * 2;
   var KEPT = 89, LEAN = 0.58; // tan(30deg): the slant of the logo
   var gl, cv, opts, N, home;
@@ -222,6 +222,15 @@
   var ID = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
   /* ---------- set-up ---------- */
+
+  /* can this browser draw the scene at all? asked before the visitor is asked whether they want it */
+  var able = null;
+  function can() {
+    if (able === null) {
+      try { able = !!(window.WebGLRenderingContext && document.createElement('canvas').getContext('webgl')); } catch (e) { able = false; }
+    }
+    return able;
+  }
 
   function start(o) {
     opts = o || {};
