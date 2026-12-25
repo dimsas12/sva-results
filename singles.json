@@ -7,5 +7,14 @@
     "price": 3,
     "starts": "2026-12-25T19:00+02:00",
     "url": "https://web.tribute.tg/p/PAB"
+  },
+  {
+    "match": "Bahcesehir Koleji vs Trabzonspor",
+    "sport": "Basketball",
+    "league": "Turkish BSL",
+    "odds": 1.87,
+    "price": 3,
+    "starts": "2026-12-25T18:00+02:00",
+    "url": "https://web.tribute.tg/p/PJ6"
   }
 ]
