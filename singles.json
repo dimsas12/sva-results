@@ -1,20 +1,11 @@
 [
   {
-    "match": "Newcastle United vs Nottingham Forest",
-    "sport": "Football",
-    "league": "Premier League",
-    "odds": 1.57,
-    "price": 3,
-    "starts": "2026-12-30T21:30+02:00",
-    "url": "https://web.tribute.tg/p/QwK"
-  },
-  {
-    "match": "Utah Jazz vs New York Knicks",
+    "match": "Cleveland Cavaliers vs Los Angeles Clippers",
     "sport": "Basketball",
     "league": "NBA",
-    "odds": 1.75,
+    "odds": 1.78,
     "price": 3,
-    "starts": "2026-12-31T04:00+02:00",
-    "url": "https://web.tribute.tg/p/Qyc"
+    "starts": "2026-12-31T22:00+02:00",
+    "url": "https://web.tribute.tg/p/QEx"
   }
 ]
