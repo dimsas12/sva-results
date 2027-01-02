@@ -112,7 +112,7 @@ const digits = (s) => s.replace(/\D/g, '');
 
   // the months claim goes away by itself once its check is too old
   ({ ctx, pg } = await open('?lang=en', null, []));
-  await ctx.addInitScript(() => { const D = Date; window.Date = class extends D { constructor(...a) { super(...(a.length ? a : ['2027-02-01T12:00:00Z'])); } }; });
+  await ctx.addInitScript((late) => { const D = Date; window.Date = class extends D { constructor(...a) { super(...(a.length ? a : [late])); } }; }, Date.parse(cfg.record.goodUntil) + 36 * 36e5);
   await pg.reload({ waitUntil: 'networkidle' });
   ok(await pg.locator('#months').isHidden() && await pg.textContent('#heroTitle') === I.en['hero.fallback'], 'an old months claim is not shown');
   await ctx.close();
@@ -195,7 +195,7 @@ const digits = (s) => s.replace(/\D/g, '');
   ({ ctx, pg } = await open('', { serviceWorkers: 'allow' }));
   await pg.evaluate(async () => { await navigator.serviceWorker.ready; });
   await pg.reload({ waitUntil: 'networkidle' });
-  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v20', 'only the current cache is kept');
+  ok((await pg.evaluate(() => caches.keys())).join() === 'sva-site-v21', 'only the current cache is kept');
   await ctx.setOffline(true);
   errors.push = () => 0; // going offline on purpose: singles.json fails
   await pg.reload({ waitUntil: 'domcontentloaded' });

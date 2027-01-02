@@ -26,7 +26,7 @@ window.SITE_CONFIG = {
   // The headline claim: full months that closed positive in the Exclusive record, with no gap.
   // When a month closes positive: add it, move goodUntil a month on, and update hero.title, months.note and
   // faq.a7 in i18n.js. If a month closes negative, take the claim down. After goodUntil the page hides it by itself.
-  record: { positive: ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], goodUntil: "2027-01-05" },
+  record: { positive: ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"], goodUntil: "2027-02-05" },
 
   // Prices or lines checked in one real scan, shown on each sport page (text: nba.n, europe.n, football.n).
   counts: { nba: 3314, europe: 1802, football: 870 },
